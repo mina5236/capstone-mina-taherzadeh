@@ -2,6 +2,7 @@ const express = require('express')
 const events = require('../data/events')
 const registrations = require('../data/registrations')
 const { requireAuth } = require('../utils/requireAuth')
+const { cleanText } = require('../utils/sanitize')
 
 const router = express.Router()
 
@@ -10,9 +11,21 @@ function parseEventId(req) {
   return Number.isInteger(id) && id > 0 ? id : null
 }
 
-//Returns all events, with isRegistered for this user
+//Returns all events, or only the ones matching ?search= (event name or club name) - F6.1
 router.get('/events', requireAuth, (req, res) => {
-  return res.status(200).json({ events: events.listEvents(req.userId) })
+  const rawSearch = req.query.search === undefined ? '' : req.query.search
+
+  if (typeof rawSearch !== 'string') {
+    return res.status(400).json({ message: 'Search text is not valid.' })
+  }
+
+  const search = cleanText(rawSearch)
+
+  if (search.length > 100) {
+    return res.status(400).json({ message: 'Search text must be 100 characters or fewer.' })
+  }
+
+  return res.status(200).json({ events: events.listEvents(req.userId, search) })
 })
 
 //Returns one event, or 404 - events list
