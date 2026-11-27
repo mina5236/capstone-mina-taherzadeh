@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import './ProfilePage.css'
 import { API } from './config.js'
 
-function EventsPage({ user, onBack, onLogout, initialEventId = null }) {
+function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSearch = '' }) {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -10,6 +10,9 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null }) {
   const [message, setMessage] = useState({ text: '', type: '' })
   const [submitting, setSubmitting] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [searchText, setSearchText] = useState(initialSearch)
+  const [activeSearch, setActiveSearch] = useState(initialSearch.trim())
+  const [searching, setSearching] = useState(false)
 
   const authHeaders = { Authorization: `Bearer ${user.sessionToken}` }
 
@@ -17,7 +20,8 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null }) {
     //Loads all events
     const loadEvents = async () => {
       try {
-        const response = await fetch(`${API}/events`, { headers: authHeaders })
+        const query = initialSearch.trim() ? `?search=${encodeURIComponent(initialSearch.trim())}` : ''
+        const response = await fetch(`${API}/events${query}`, { headers: authHeaders })
         const data = await response.json()
 
         if (response.status === 401) {
@@ -133,6 +137,49 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null }) {
   const selectEvent = (id) => {
     setSelectedId(id)
     setMessage({ text: '', type: '' })
+  }
+
+    // F6.1: run a search. An empty search returns the full list (also used by Clear).
+  const runSearch = async (text) => {
+    if (searching) return
+
+    const term = text.trim()
+
+    setSearching(true)
+    setMessage({ text: '', type: '' })
+
+    try {
+      const query = term ? `?search=${encodeURIComponent(term)}` : ''
+      const response = await fetch(`${API}/events${query}`, { headers: authHeaders })
+      const data = await response.json()
+
+      if (response.status === 401) {
+        onLogout()
+        return
+      }
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Search failed. Please try again.')
+      }
+
+      setEvents(data.events)
+      setActiveSearch(term)
+    } catch (err) {
+      setMessage({ text: err.message, type: 'error' })
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault()
+    runSearch(searchText)
+  }
+
+  // F6.1.6: clear the search and show the full list again.
+  const clearSearch = () => {
+    setSearchText('')
+    runSearch('')
   }
 
   const selected = events.find((item) => item.id === selectedId)
@@ -256,11 +303,42 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null }) {
 
       <div className="profile-body">
         <section className="profile-card">
-          <h2>🎪 All Events</h2>
+          <h2>🔍 Search Events</h2>
+          <form className="search-form" onSubmit={handleSearchSubmit} role="search">
+            <input
+              type="search"
+              className="search-input"
+              aria-label="Search events"
+              placeholder="Search by event name or club name..."
+              maxLength={100}
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            />
+            <button type="submit" className="primary-btn search-btn" disabled={searching}>
+              {searching ? 'Searching...' : 'Search'}
+            </button>
+            {(activeSearch || searchText) && (
+              <button type="button" className="secondary-btn search-btn" disabled={searching} onClick={clearSearch}>
+                Clear
+              </button>
+            )}
+          </form>
+          {feedback}
+        </section>
+
+        <section className="profile-card">
+          <h2>{activeSearch ? `🔍 Results for "${activeSearch}"` : '🎪 All Events'}</h2>
+          {activeSearch && (
+            <p className="profile-info-label search-count">
+              {events.length} {events.length === 1 ? 'event' : 'events'} found
+            </p>
+          )}
           {events.length === 0 ? (
             <div className="profile-empty-state">
-              <span aria-hidden="true">🎪</span>
-              <p>No events available yet</p>
+              <span aria-hidden="true">{activeSearch ? '🔍' : '🎪'}</span>
+              <p>
+                {activeSearch ? `No matching events were found for "${activeSearch}".` : 'No events available yet'}
+              </p>
             </div>
           ) : (
             events.map((item) => (
