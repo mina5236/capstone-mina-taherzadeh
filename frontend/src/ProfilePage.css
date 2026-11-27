@@ -435,3 +435,42 @@
 .form-message.error {
   color: #e05261;
 }
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.search-input {
+  flex: 1 1 240px;
+  min-height: 52px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  border: 1px solid rgba(185, 174, 194, 0.65);
+  background: #fbf8fb;
+  color: #1e294a;
+  font-size: 0.95rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-input:focus {
+  border-color: #e2739f;
+  box-shadow: 0 0 0 3px rgba(226, 115, 159, 0.14);
+}
+
+.search-form .search-btn {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 110px;
+  margin-top: 0;
+  padding: 0 20px;
+}
+
+.search-count {
+  margin: 0 0 12px;
+}
