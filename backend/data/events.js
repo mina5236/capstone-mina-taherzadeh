@@ -36,8 +36,30 @@ function toEvent(row) {
   }
 }
 
-function listEvents(userId) {
-  return db.prepare(`${SELECT_EVENT} ORDER BY e.event_date`).all(userId, userId).map(toEvent)
+// Makes "%" and "_" in the search text count as normal characters in LIKE.
+function escapeLike(value) {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`)
+}
+
+// F6.1: search by event name or club name. Partial words work ("chess" finds "Chess Night" and "Chess Club").
+// The text is split into words, and every word must match the event name or the club name.
+// Upper and lower case do not matter. The search text only ever goes in as ? values, never into the SQL itself.
+function listEvents(userId, search = '') {
+  const words = String(search).trim().split(/\s+/).filter(Boolean).slice(0, 5)
+
+  const conditions = words
+    .map(() => "AND (e.title LIKE ? ESCAPE '\\' OR c.club_name LIKE ? ESCAPE '\\')")
+    .join(' ')
+
+  const patterns = words.flatMap((word) => {
+    const pattern = `%${escapeLike(word)}%`
+    return [pattern, pattern]
+  })
+
+  return db
+    .prepare(`${SELECT_EVENT} ${conditions} ORDER BY e.event_date`)
+    .all(userId, userId, ...patterns)
+    .map(toEvent)
 }
 
 function findEventById(eventId, userId) {
