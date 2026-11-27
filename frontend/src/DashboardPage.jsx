@@ -48,6 +48,13 @@ function DashboardPage({ user, onLogout, onNavigate }) {
   const stats = { eventsJoined: registeredEvents.length, clubsFollowed: 0, hoursActive: 0 }
 
   const [openMenu, setOpenMenu] = useState(null)
+  const [searchText, setSearchText] = useState('')
+
+  // F6.1: pressing Enter opens the Events page with the search already applied.
+  const handleSearch = (e) => {
+    e.preventDefault()
+    onNavigate('events', null, searchText.trim())
+  }
 
   const toggleMenu = (menu) => {
     setOpenMenu((current) => (current === menu ? null : menu))
@@ -94,10 +101,17 @@ function DashboardPage({ user, onLogout, onNavigate }) {
           <p>✨ Ready for some fun today? ✨</p>
         </section>
 
-        <div className="dashboard-search">
+        <form className="dashboard-search" onSubmit={handleSearch} role="search">
           <span className="search-icon" aria-hidden="true">🔍</span>
-          <input type="text" placeholder="Search events, clubs, or activities..." aria-label="Search" />
-        </div>
+          <input
+            type="text"
+            placeholder="Search events or clubs..."
+            aria-label="Search"
+            maxLength={100}
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+          />
+        </form>
 
         <section className="dashboard-stats">
           <div className="stat-card stat-pink">
