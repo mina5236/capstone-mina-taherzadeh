@@ -41,25 +41,56 @@ function escapeLike(value) {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`)
 }
 
-// F6.1: search by event name or club name. Partial words work ("chess" finds "Chess Night" and "Chess Club").
-// The text is split into words, and every word must match the event name or the club name.
-// Upper and lower case do not matter. The search text only ever goes in as ? values, never into the SQL itself.
-function listEvents(userId, search = '') {
-  const words = String(search).trim().split(/\s+/).filter(Boolean).slice(0, 5)
+// How many events one page shows (F8.1.1). The server decides this, not the browser.
+const PAGE_SIZE = 6
 
-  const conditions = words
-    .map(() => "AND (e.title LIKE ? ESCAPE '\\' OR c.club_name LIKE ? ESCAPE '\\')")
+// Builds the "AND (...)" part of a query: every word of the text must match one of the given columns.
+// Upper and lower case do not matter, and partial words work ("ches" finds "Chess").
+// The column names come from this file only, and the text only ever goes in as ? values.
+function wordConditions(text, columns) {
+  const words = String(text).trim().split(/\s+/).filter(Boolean).slice(0, 5)
+
+  const sql = words
+    .map(() => `AND (${columns.map((column) => `${column} LIKE ? ESCAPE '\\'`).join(' OR ')})`)
     .join(' ')
 
-  const patterns = words.flatMap((word) => {
-    const pattern = `%${escapeLike(word)}%`
-    return [pattern, pattern]
-  })
+  const params = words.flatMap((word) => columns.map(() => `%${escapeLike(word)}%`))
 
-  return db
-    .prepare(`${SELECT_EVENT} ${conditions} ORDER BY e.event_date`)
-    .all(userId, userId, ...patterns)
-    .map(toEvent)
+  return { sql, params }
+}
+
+// F6.1 search, F7.1 filters and F8.1 pagination in one function.
+// - search:    matches the event name OR the club name
+// - eventName: filter on the event name only
+// - clubName:  filter on the club name only
+// All of them can be used together (every one must match).
+// - page:      when given, only that page is returned (with page information). When null, every match is returned.
+function listEvents(userId, { search = '', eventName = '', clubName = '', page = null } = {}) {
+  const parts = [
+    wordConditions(search, ['e.title', 'c.club_name']),
+    wordConditions(eventName, ['e.title']),
+    wordConditions(clubName, ['c.club_name'])
+  ]
+
+  const query = `${SELECT_EVENT} ${parts.map((part) => part.sql).join(' ')}`
+  const params = [userId, userId, ...parts.flatMap((part) => part.params)]
+
+  if (page === null) {
+    return { events: db.prepare(`${query} ORDER BY e.event_date`).all(...params).map(toEvent) }
+  }
+
+  const { total } = db.prepare(`SELECT COUNT(*) AS total FROM (${query})`).get(...params)
+  const totalPages = Math.max(Math.ceil(total / PAGE_SIZE), 1)
+  const currentPage = Math.min(Math.max(page, 1), totalPages)
+
+  const rows = db
+    .prepare(`${query} ORDER BY e.event_date, e.event_id LIMIT ? OFFSET ?`)
+    .all(...params, PAGE_SIZE, (currentPage - 1) * PAGE_SIZE)
+
+  return {
+    events: rows.map(toEvent),
+    pagination: { page: currentPage, pageSize: PAGE_SIZE, totalEvents: total, totalPages }
+  }
 }
 
 function findEventById(eventId, userId) {
