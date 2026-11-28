@@ -11,21 +11,59 @@ function parseEventId(req) {
   return Number.isInteger(id) && id > 0 ? id : null
 }
 
-//Returns all events, or only the ones matching ?search= (event name or club name) - F6.1
+// Reads one optional text value from the query string. Returns { text } or { error }.
+function readText(value, label) {
+  if (value === undefined) {
+    return { text: '' }
+  }
+
+  if (typeof value !== 'string') {
+    return { error: `${label} text is not valid.` }
+  }
+
+  const text = cleanText(value)
+
+  if (text.length > 100) {
+    return { error: `${label} text must be 100 characters or fewer.` }
+  }
+
+  return { text }
+}
+
+// Returns the events. Optional query values:
+//   ?search=     keyword in the event name or club name (F6.1)
+//   ?eventName=  filter by event name (F7.1.1)
+//   ?clubName=   filter by club name (F7.1.1)
+//   ?page=       only that page of results (F8.1). Without it, every matching event is returned.
+// Search, filters and page can be combined (F7.1.2, F8.1.5).
 router.get('/events', requireAuth, (req, res) => {
-  const rawSearch = req.query.search === undefined ? '' : req.query.search
+  const search = readText(req.query.search, 'Search')
+  const eventName = readText(req.query.eventName, 'Event name filter')
+  const clubName = readText(req.query.clubName, 'Club name filter')
+  const failed = [search, eventName, clubName].find((item) => item.error)
 
-  if (typeof rawSearch !== 'string') {
-    return res.status(400).json({ message: 'Search text is not valid.' })
+  if (failed) {
+    return res.status(400).json({ message: failed.error })
   }
 
-  const search = cleanText(rawSearch)
+  let page = null
 
-  if (search.length > 100) {
-    return res.status(400).json({ message: 'Search text must be 100 characters or fewer.' })
+  if (req.query.page !== undefined) {
+    if (typeof req.query.page !== 'string' || !/^[1-9]\d{0,5}$/.test(req.query.page)) {
+      return res.status(400).json({ message: 'Page number is not valid.' })
+    }
+
+    page = Number(req.query.page)
   }
 
-  return res.status(200).json({ events: events.listEvents(req.userId, search) })
+  return res.status(200).json(
+    events.listEvents(req.userId, {
+      search: search.text,
+      eventName: eventName.text,
+      clubName: clubName.text,
+      page
+    })
+  )
 })
 
 //Returns one event, or 404 - events list
