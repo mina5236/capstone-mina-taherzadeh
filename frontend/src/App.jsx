@@ -21,6 +21,7 @@ function App() {
   const [view, setView] = useState('dashboard')
   const [selectedEventId, setSelectedEventId] = useState(null)
   const [eventOrigin, setEventOrigin] = useState('dashboard')
+  const [eventsSearch, setEventsSearch] = useState('')
 
   const openEvent = (eventId, origin) => {
     setEventOrigin(origin)
@@ -66,7 +67,17 @@ function App() {
     }
 
     if (view === 'events') {
-      return <EventsPage user={currentUser} onBack={() => setView('dashboard')} onLogout={handleLogout} />
+      return (
+        <EventsPage
+          user={currentUser}
+          initialSearch={eventsSearch}
+          onBack={() => {
+            setEventsSearch('')
+            setView('dashboard')
+          }}
+          onLogout={handleLogout}
+        />
+      )
     }
 
     if (view === 'eventDetails') {
@@ -135,10 +146,11 @@ function App() {
       <DashboardPage
         user={currentUser}
         onLogout={handleLogout}
-        onNavigate={(target, eventId) => {
+        onNavigate={(target, eventId, search) => {
           if (target === 'eventDetails') {
             openEvent(eventId, 'dashboard')
           } else {
+            setEventsSearch(target === 'events' ? search || '' : '')
             setView(target)
           }
         }}
