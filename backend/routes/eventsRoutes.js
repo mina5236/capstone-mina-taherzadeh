@@ -98,8 +98,19 @@ router.post('/events/:eventId/register', requireAuth, (req, res) => {
     return res.status(409).json({ message: 'You are already registered for this event.', event })
   }
 
+  if (result.error === 'ALREADY_WAITLISTED') {
+    return res.status(409).json({ message: 'You are already on the waitlist for this event.', event })
+  }
+
   if (result.error === 'FULL') {
     return res.status(409).json({ message: 'This event is full.', event })
+  }
+
+  if (result.waitlisted) {
+    return res.status(201).json({
+      message: 'This event is full, so you were added to the waitlist. We will register you if a spot opens.',
+      event
+    })
   }
 
   return res.status(201).json({ message: 'You are registered for this event.', event })
@@ -120,7 +131,10 @@ router.delete('/events/:eventId/register', requireAuth, (req, res) => {
     return res.status(404).json({ message: 'You are not registered for this event.', event })
   }
 
-  return res.status(200).json({ message: 'Your registration has been cancelled.', event })
+  return res.status(200).json({
+    message: result.wasWaitlisted ? 'You have left the waitlist.' : 'Your registration has been cancelled.',
+    event
+  })
 })
 
 module.exports = router
