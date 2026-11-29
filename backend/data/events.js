@@ -5,10 +5,10 @@ const db = require('../db/connection')
 const SELECT_EVENT = `
   SELECT e.event_id, e.title, e.description, e.event_date, e.location,
          e.max_capacity, e.current_count, e.waitlist_enabled, c.club_name,
-         EXISTS (
-           SELECT 1 FROM event_registrations r
-           WHERE r.event_id = e.event_id AND r.user_id = ? AND r.status = 'registered'
-         ) AS is_registered,
+         (
+           SELECT r.status FROM event_registrations r
+           WHERE r.event_id = e.event_id AND r.user_id = ?
+          ) AS my_status,
          EXISTS (
            SELECT 1 FROM saved_events s
            WHERE s.event_id = e.event_id AND s.user_id = ?
@@ -31,7 +31,9 @@ function toEvent(row) {
     clubName: row.club_name,
     maxCapacity: row.max_capacity,
     currentCount: row.current_count,
-    isRegistered: !!row.is_registered,
+    waitlistEnabled: !!row.waitlist_enabled,
+    isRegistered: row.my_status === 'registered',
+    isWaitlisted: row.my_status === 'waitlisted',
     isSaved: !!row.is_saved
   }
 }
