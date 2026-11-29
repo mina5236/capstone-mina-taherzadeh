@@ -4,7 +4,7 @@ const db = require('../db/connection')
 // Only events of approved clubs appear
 const SELECT_EVENT = `
   SELECT e.event_id, e.title, e.description, e.event_date, e.location,
-         e.max_capacity, e.current_count, c.club_name,
+         e.max_capacity, e.current_count, e.waitlist_enabled, c.club_name,
          EXISTS (
            SELECT 1 FROM event_registrations r
            WHERE r.event_id = e.event_id AND r.user_id = ? AND r.status = 'registered'
