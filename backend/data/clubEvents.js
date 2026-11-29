@@ -1,8 +1,11 @@
 const db = require('../db/connection')
+const { fillFreeSeats } = require('./registrations')
 
 const SELECT_MANAGED = `
   SELECT e.event_id, e.club_id, c.club_name, e.title, e.description,
-         e.event_date, e.location, e.max_capacity, e.current_count
+         e.event_date, e.location, e.max_capacity, e.current_count, e.waitlist_enabled,
+         (SELECT COUNT(*) FROM event_registrations w
+          WHERE w.event_id = e.event_id AND w.status = 'waitlisted') AS waitlist_count
   FROM events e
   JOIN clubs c ON c.club_id = e.club_id
 `
@@ -17,7 +20,9 @@ function toManagedEvent(row) {
     date: row.event_date,
     location: row.location,
     maxCapacity: row.max_capacity,
-    currentCount: row.current_count
+    currentCount: row.current_count,
+    waitlistEnabled: !!row.waitlist_enabled,
+    waitlistCount: row.waitlist_count
   }
 }
 
@@ -44,7 +49,7 @@ function findOwned(eventId, userId) {
 }
 
 // F4.1: create an event for one of the user's active clubs.
-function createEvent(userId, { clubId, title, description, eventDate, location, maxCapacity }) {
+function createEvent(userId, { clubId, title, description, eventDate, location, maxCapacity, waitlistEnabled }) {
   const club = db
     .prepare("SELECT club_id FROM clubs WHERE club_id = ? AND admin_user_id = ? AND status = 'approved'")
     .get(clubId, userId)
@@ -52,26 +57,34 @@ function createEvent(userId, { clubId, title, description, eventDate, location, 
   if (!club) return { error: 'CLUB_NOT_FOUND' }
 
   const result = db
-    .prepare('INSERT INTO events (club_id, title, description, event_date, location, max_capacity) VALUES (?, ?, ?, ?, ?, ?)')
-    .run(club.club_id, title, description, eventDate, location, maxCapacity)
+    .prepare(
+      'INSERT INTO events (club_id, title, description, event_date, location, max_capacity, waitlist_enabled) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    )
+    .run(club.club_id, title, description, eventDate, location, maxCapacity, waitlistEnabled ? 1 : 0)
 
   return { event: findOwned(Number(result.lastInsertRowid), userId) }
 }
 
 // F4.2: edit an event. Capacity can't go below the students already registered.
-const updateEvent = db.transaction((eventId, userId, { title, description, eventDate, location, maxCapacity }) => {
-  const event = findOwned(eventId, userId)
+const updateEvent = db.transaction(
+  (eventId, userId, { title, description, eventDate, location, maxCapacity, waitlistEnabled }) => {
+    const event = findOwned(eventId, userId)
 
-  if (!event) return { error: 'NOT_FOUND' }
-  if (maxCapacity < event.currentCount) {
-    return { error: 'CAPACITY_TOO_LOW', registered: event.currentCount }
+    if (!event) return { error: 'NOT_FOUND' }
+    if (maxCapacity < event.currentCount) {
+      return { error: 'CAPACITY_TOO_LOW', registered: event.currentCount }
+    }
+
+    db.prepare(
+      'UPDATE events SET title = ?, description = ?, event_date = ?, location = ?, max_capacity = ?, waitlist_enabled = ? WHERE event_id = ?'
+    ).run(title, description, eventDate, location, maxCapacity, waitlistEnabled ? 1 : 0, eventId)
+
+    // A higher capacity opens seats, so students waiting for one get them now.
+    fillFreeSeats(eventId)
+
+    return { event: findOwned(eventId, userId) }
   }
-
-  db.prepare('UPDATE events SET title = ?, description = ?, event_date = ?, location = ?, max_capacity = ? WHERE event_id = ?')
-    .run(title, description, eventDate, location, maxCapacity, eventId)
-
-  return { event: findOwned(eventId, userId) }
-})
+)
 
 // F4.3: delete an event (its registrations are deleted with it).
 function deleteEvent(eventId, userId) {
@@ -81,29 +94,32 @@ function deleteEvent(eventId, userId) {
   return { ok: true }
 }
 
-// F4.4: students registered for one of the user's events.
+// F4.4: students registered for one of the user's events, plus the ones on its waitlist.
 function listRegistrations(eventId, userId) {
   const event = findOwned(eventId, userId)
 
   if (!event) return null
 
-  const students = db
-    .prepare(
-      `SELECT u.full_name, u.student_id, u.email, r.registered_at
-       FROM event_registrations r
-       JOIN users u ON u.user_id = r.user_id
-       WHERE r.event_id = ? AND r.status = 'registered'
-       ORDER BY r.registered_at, r.registration_id`
-    )
-    .all(eventId)
-    .map((row) => ({
-      fullName: row.full_name,
-      studentId: row.student_id,
-      email: row.email,
-      registeredAt: row.registered_at
-    }))
+  const readPeople = db.prepare(
+    `SELECT u.full_name, u.student_id, u.email, r.registered_at
+     FROM event_registrations r
+     JOIN users u ON u.user_id = r.user_id
+     WHERE r.event_id = ? AND r.status = ?
+     ORDER BY r.registered_at, r.registration_id`
+  )
 
-  return { event, students }
+  const toPerson = (row) => ({
+    fullName: row.full_name,
+    studentId: row.student_id,
+    email: row.email,
+    registeredAt: row.registered_at
+  })
+
+  return {
+    event,
+    students: readPeople.all(eventId, 'registered').map(toPerson),
+    waitlist: readPeople.all(eventId, 'waitlisted').map(toPerson)
+  }
 }
 
 module.exports = {

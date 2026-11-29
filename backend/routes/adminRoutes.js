@@ -23,7 +23,7 @@ function parseId(value) {
   return Number.isInteger(id) && id > 0 ? id : null
 }
 
-// F3.5: totals for the admin dashboard.
+// F3.5:  gets two numbers: active clubs and student users.
 router.get('/admin/stats', requireAdmin, (req, res) => {
   return res.status(200).json({
     stats: { activeClubs: clubs.countActive(), studentUsers: users.countStudents() }

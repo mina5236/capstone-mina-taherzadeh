@@ -28,6 +28,7 @@ function readEventForm(body) {
   const date = String(body.date || '').trim()
   const time = String(body.time || '').trim()
   const maxCapacity = Number(body.maxCapacity)
+  const waitlistEnabled = body.waitlistEnabled === undefined ? false : body.waitlistEnabled
 
   if ([title, description, location].some(hasMarkup)) {
     return { error: 'Please remove "<" and ">" characters from the form.' }
@@ -50,8 +51,11 @@ function readEventForm(body) {
   if (!Number.isInteger(maxCapacity) || maxCapacity < 1 || maxCapacity > 1000) {
     return { error: 'Maximum capacity must be a whole number between 1 and 1000.' }
   }
+  if (typeof waitlistEnabled !== 'boolean') {
+    return { error: 'Waitlist setting is not valid.' }
+  }
 
-  return { values: { title, description, location, eventDate: `${date} ${time}:00`, maxCapacity } }
+  return { values: { title, description, location, eventDate: `${date} ${time}:00`, maxCapacity, waitlistEnabled } }
 }
 
 // Clubs this admin runs (for the create form).
