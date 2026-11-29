@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './ProfilePage.css'
 import { API } from './config.js'
+
+// A response without page information (no ?page= was sent) counts as one single page.
+const singlePage = (list) => ({ page: 1, totalPages: 1, totalEvents: list.length })
 
 function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSearch = '' }) {
   const [events, setEvents] = useState([])
@@ -13,14 +16,24 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
   const [searchText, setSearchText] = useState(initialSearch)
   const [activeSearch, setActiveSearch] = useState(initialSearch.trim())
   const [searching, setSearching] = useState(false)
-
+  const [eventNameInput, setEventNameInput] = useState('') // F7: what is typed in the filter boxes, and the filters applied to the list right now
+  const [clubNameInput, setClubNameInput] = useState('')
+  const [filters, setFilters] = useState({ eventName: '', clubName: '' })
+  const [pagination, setPagination] = useState({ page: 1, totalPages: 1, totalEvents: 0 }) // F8: which page is showing
+  const latestRequest = useRef(0)
   const authHeaders = { Authorization: `Bearer ${user.sessionToken}` }
 
   useEffect(() => {
     //Loads all events
     const loadEvents = async () => {
       try {
-        const query = initialSearch.trim() ? `?search=${encodeURIComponent(initialSearch.trim())}` : ''
+
+        // The list loads one page at a time. When an event is opened directly (from the dashboard,
+        // wish list...) every event is loaded, so that event is found whatever page it is on.
+        const params = new URLSearchParams()
+        if (initialSearch.trim()) params.set('search', initialSearch.trim())
+        if (initialEventId === null) params.set('page', '1')
+        const query = params.toString() ? `?${params}` : ''
         const response = await fetch(`${API}/events${query}`, { headers: authHeaders })
         const data = await response.json()
 
@@ -34,6 +47,7 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
         }
 
         setEvents(data.events)
+        setPagination(data.pagination || singlePage(data.events))
       } catch (err) {
         setError(err.message)
       } finally {
@@ -139,19 +153,25 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
     setMessage({ text: '', type: '' })
   }
 
-    // F6.1: run a search. An empty search returns the full list (also used by Clear).
-  const runSearch = async (text) => {
-    if (searching) return
-
-    const term = text.trim()
+  // Loads one page of events for a search, filters and page number (F6.1, F7.1, F8.1).
+  // Every change of search, filter or page goes through here, so they always work together (F8.1.5).
+  const fetchEvents = async ({ search, eventName, clubName, page }) => {
+    const requestId = ++latestRequest.current
 
     setSearching(true)
     setMessage({ text: '', type: '' })
 
     try {
-      const query = term ? `?search=${encodeURIComponent(term)}` : ''
-      const response = await fetch(`${API}/events${query}`, { headers: authHeaders })
+      const params = new URLSearchParams({ page: String(page) })
+      if (search) params.set('search', search)
+      if (eventName) params.set('eventName', eventName)
+      if (clubName) params.set('clubName', clubName)
+
+      const response = await fetch(`${API}/events?${params}`, { headers: authHeaders })
       const data = await response.json()
+
+      // A newer request was started while this one was running, so this answer is out of date.
+      if (requestId !== latestRequest.current) return
 
       if (response.status === 401) {
         onLogout()
@@ -159,17 +179,58 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
       }
 
       if (!response.ok) {
-        throw new Error(data.message || 'Search failed. Please try again.')
+        throw new Error(data.message || 'Could not load events. Please try again.')
       }
 
       setEvents(data.events)
-      setActiveSearch(term)
+      setPagination(data.pagination || singlePage(data.events))
+      setActiveSearch(search)
+      setFilters({ eventName, clubName })
     } catch (err) {
-      setMessage({ text: err.message, type: 'error' })
+      if (requestId === latestRequest.current) {
+        setMessage({ text: err.message, type: 'error' })
+      }
     } finally {
-      setSearching(false)
+      if (requestId === latestRequest.current) {
+        setSearching(false)
+      }
     }
   }
+
+  // F6.1: a new search keeps the filters and starts at page 1. An empty search shows the full list.
+  const runSearch = (text) => fetchEvents({ search: text.trim(), ...filters, page: 1 })
+
+  // F8.1.3: go to another page. The search and filters stay.
+  const goToPage = (page) => fetchEvents({ search: activeSearch, ...filters, page })
+
+  // F7.1.4: remove one filter. The other filter and the search stay.
+  const removeFilter = (name) => {
+    const next = { ...filters, [name]: '' }
+    setEventNameInput(next.eventName)
+    setClubNameInput(next.clubName)
+    fetchEvents({ search: activeSearch, ...next, page: 1 })
+  }
+
+  // F7.1.5: reset the search and all filters, and return to the full list.
+  const resetAll = () => {
+    setSearchText('')
+    setEventNameInput('')
+    setClubNameInput('')
+    fetchEvents({ search: '', eventName: '', clubName: '', page: 1 })
+  }
+
+  // F7.1.6: the list updates by itself a moment after the user stops typing in a filter.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const next = { eventName: eventNameInput.trim(), clubName: clubNameInput.trim() }
+
+      if (next.eventName !== filters.eventName || next.clubName !== filters.clubName) {
+        fetchEvents({ search: activeSearch, ...next, page: 1 })
+      }
+    }, 400)
+
+    return () => clearTimeout(timer)
+  }, [eventNameInput, clubNameInput])
 
   const handleSearchSubmit = (e) => {
     e.preventDefault()
@@ -183,8 +244,9 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
   }
 
   const selected = events.find((item) => item.id === selectedId)
-
   const feedback = message.text && <p className={`form-message ${message.type}`}>{message.text}</p>
+  const hasCriteria = Boolean(activeSearch || filters.eventName || filters.clubName)
+  const canReset = hasCriteria || Boolean(searchText || eventNameInput || clubNameInput)
 
   if (error) {
     return (
@@ -327,17 +389,73 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
         </section>
 
         <section className="profile-card">
-          <h2>{activeSearch ? `🔍 Results for "${activeSearch}"` : '🎪 All Events'}</h2>
-          {activeSearch && (
+          <h2>🎛️ Filter Events</h2>
+          <div className="filter-fields">
+            <input
+              type="text"
+              className="search-input"
+              aria-label="Filter by event name"
+              placeholder="Event name..."
+              maxLength={100}
+              value={eventNameInput}
+              onChange={(e) => setEventNameInput(e.target.value)}
+            />
+            <input
+              type="text"
+              className="search-input"
+              aria-label="Filter by club name"
+              placeholder="Club name..."
+              maxLength={100}
+              value={clubNameInput}
+              onChange={(e) => setClubNameInput(e.target.value)}
+            />
+          </div>
+
+          {canReset && (
+            <div className="filter-chips">
+              {filters.eventName && (
+                <button
+                  type="button"
+                  className="filter-chip"
+                  aria-label={`Remove event name filter ${filters.eventName}`}
+                  onClick={() => removeFilter('eventName')}
+                >
+                  Event: {filters.eventName} ✕
+                </button>
+              )}
+              {filters.clubName && (
+                <button
+                  type="button"
+                  className="filter-chip"
+                  aria-label={`Remove club name filter ${filters.clubName}`}
+                  onClick={() => removeFilter('clubName')}
+                >
+                  Club: {filters.clubName} ✕
+                </button>
+              )}
+              <button type="button" className="filter-chip filter-chip-reset" onClick={resetAll}>
+                Reset all
+              </button>
+            </div>
+          )}
+        </section>
+
+        <section className="profile-card">
+          <h2>{activeSearch ? `🔍 Results for "${activeSearch}"` : hasCriteria ? '🔍 Filtered Events' : '🎪 All Events'}</h2>
+          {hasCriteria && (
             <p className="profile-info-label search-count">
-              {events.length} {events.length === 1 ? 'event' : 'events'} found
+              {pagination.totalEvents} {pagination.totalEvents === 1 ? 'event' : 'events'} found
             </p>
           )}
           {events.length === 0 ? (
             <div className="profile-empty-state">
-              <span aria-hidden="true">{activeSearch ? '🔍' : '🎪'}</span>
+              <span aria-hidden="true">{hasCriteria ? '🔍' : '🎪'}</span>
               <p>
-                {activeSearch ? `No matching events were found for "${activeSearch}".` : 'No events available yet'}
+                {activeSearch
+                  ? `No matching events were found for "${activeSearch}".`
+                  : hasCriteria
+                    ? 'No matching events were found for these filters.'
+                    : 'No events available yet'}
               </p>
             </div>
           ) : (
@@ -357,6 +475,30 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
                 </div>
               </div>
             ))
+          )}
+
+          {pagination.totalEvents > 0 && (
+            <nav className="pagination" aria-label="Event pages">
+              <button
+                type="button"
+                className="secondary-btn page-btn"
+                disabled={searching || pagination.page <= 1}
+                onClick={() => goToPage(pagination.page - 1)}
+              >
+                ← Previous
+              </button>
+              <span className="page-info">
+                Page {pagination.page} of {pagination.totalPages}
+              </span>
+              <button
+                type="button"
+                className="secondary-btn page-btn"
+                disabled={searching || pagination.page >= pagination.totalPages}
+                onClick={() => goToPage(pagination.page + 1)}
+              >
+                Next →
+              </button>
+            </nav>
           )}
         </section>
       </div>
