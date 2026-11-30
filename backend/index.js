@@ -12,11 +12,13 @@ const adminRoutes = require('./routes/adminRoutes')
 const clubAdminRoutes = require('./routes/clubAdminRoutes')
 const clubsRoutes = require('./routes/clubsRoutes')
 const savedEventsRoutes = require('./routes/savedEventsRoutes')
+const compression = require('compression')
 
 const app = express()
 const PORT = process.env.PORT || 3001
 app.disable('x-powered-by')
 
+app.use(compression())
 app.use(express.json())
 
 app.use((req, res, next) => {
