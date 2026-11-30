@@ -1,0 +1,141 @@
+/* ===== Contrast (WCAG 1.4.3). Every colour below is 4.5:1 or better. ===== */
+.forgot-link,
+.login-switch,
+.section-link,
+.profile-view-all,
+.dashboard-greeting p {
+  color: #b83a76;
+}
+
+.secondary-btn {
+  border-color: #b83a76;
+  color: #b83a76;
+}
+
+/* If you prefer a solid button, use: background: #b83a76; */
+.primary-btn {
+  background: linear-gradient(90deg, #b83a76 0%, #a35d00 100%);
+}
+
+.dashboard-header,
+.profile-banner {
+  background: linear-gradient(120deg, #c13a78 0%, #8a55d0 55%, #a35d00 100%);
+}
+
+.stat-pink { background: linear-gradient(135deg, #b83a76, #c2457f); }
+.stat-purple { background: linear-gradient(135deg, #6a4cc4, #7a58d0); }
+.stat-yellow { background: linear-gradient(135deg, #9a5b00, #a35d00); }
+.fab-button { background: linear-gradient(135deg, #b83a76, #c2457f); }
+
+/* Darker (not lighter) overlays keep white text readable on the gradient */
+.profile-back-btn,
+.dashboard-door {
+  background: rgba(0, 0, 0, 0.25);
+  width: 44px;
+  height: 44px;
+}
+
+.profile-stat-pill {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.profile-student-id,
+.dashboard-brand-tag {
+  opacity: 1;
+}
+
+.profile-action-danger,
+.profile-signout-btn {
+  color: #c62828;
+}
+
+.profile-settings-btn {
+  color: #6a4cc4;
+}
+
+.form-message.success {
+  color: #1f7a4d;
+}
+
+.form-message.error {
+  color: #b3261e;
+}
+
+.dropdown-empty,
+.empty-state-card,
+.event-card p,
+.profile-empty-state {
+  color: #5b6078;
+}
+
+::placeholder {
+  color: #6b6f86;
+  opacity: 1;
+}
+
+/* ===== Keyboard focus: always visible (WCAG 2.4.7) ===== */
+:focus-visible {
+  outline: 3px solid #2d365e;
+  outline-offset: 3px;
+}
+
+.input-shell:focus-within {
+  outline: 3px solid #2d365e;
+  outline-offset: 2px;
+}
+
+.event-card:focus-visible,
+.club-event-row:focus-visible {
+  outline: 3px solid #2d365e;
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* ===== Skip link ===== */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 1000;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #2d365e;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ===== Text resize and spacing (WCAG 1.4.4, 1.4.12): long words wrap, nothing is cut off ===== */
+.profile-info-value,
+.profile-info-label,
+.event-card,
+.dropdown-item {
+  overflow-wrap: anywhere;
+}
+
+/* ===== Loading message used by the lazy-loaded pages (Part 5) ===== */
+.page-loading {
+  padding: 40px 20px;
+  text-align: center;
+  font-weight: 700;
+  color: #5b6078;
+}
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
