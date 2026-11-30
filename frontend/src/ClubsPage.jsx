@@ -70,7 +70,7 @@ function ClubsPage({ user, onBack, onLogout, onOpenEvent }) {
   if (error) {
     return (
       <main className="profile-shell">
-        <p className="form-message error">{error}</p>
+        <p className="form-message error" role="alert">{error}</p>
         <button type="button" className="secondary-btn" onClick={onBack}>
           ← Back to Dashboard
         </button>
@@ -147,7 +147,7 @@ function ClubsPage({ user, onBack, onLogout, onOpenEvent }) {
       </header>
 
       <div className="profile-body">
-        {message.text && <p className={`form-message ${message.type}`}>{message.text}</p>}
+        {message.text && <p className={`form-message ${message.type}`} role={message.type === 'error' ? 'alert' : 'status'}>{message.text}</p>}
 
         <section className="profile-card">
           <h2>🏛️ All Clubs</h2>

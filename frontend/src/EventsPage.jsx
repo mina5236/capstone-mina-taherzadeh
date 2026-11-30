@@ -294,14 +294,14 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
   }
 
   const selected = events.find((item) => item.id === selectedId)
-  const feedback = message.text && <p className={`form-message ${message.type}`}>{message.text}</p>
+  const feedback = message.text && <p className={`form-message ${message.type}`} role={message.type === 'error' ? 'alert' : 'status'}>{message.text}</p>
   const hasCriteria = Boolean(activeSearch || filters.eventName || filters.clubName)
   const canReset = hasCriteria || Boolean(searchText || eventNameInput || clubNameInput)
 
   if (error) {
     return (
       <main className="profile-shell">
-        <p className="form-message error">{error}</p>
+        <p className="form-message error" role="alert">{error}</p>
         <button type="button" className="secondary-btn" onClick={onBack}>
           ← Back to Dashboard
         </button>

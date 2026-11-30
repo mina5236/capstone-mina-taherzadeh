@@ -37,7 +37,7 @@ function AdminDashboardPage({ user, onBack, onLogout, onNavigate }) {
   if (error) {
     return (
       <main className="profile-shell">
-        <p className="form-message error">{error}</p>
+        <p className="form-message error" role="alert">{error}</p>
         <button type="button" className="secondary-btn" onClick={onBack}>
           ← Back to Dashboard
         </button>

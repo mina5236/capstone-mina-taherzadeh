@@ -138,7 +138,7 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
   if (error) {
     return (
       <main className="profile-shell">
-        <p className="form-message error">{error}</p>
+        <p className="form-message error" role="alert">{error}</p>
         <button type="button" className="secondary-btn" onClick={onBack}>
           ← Back to Dashboard
         </button>
@@ -222,7 +222,7 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
 
         <section className="profile-card">
           <h2>🎉 My Events</h2>
-          {eventMessage.text && <p className={`form-message ${eventMessage.type}`}>{eventMessage.text}</p>}
+          {eventMessage.text && <p className={`form-message ${eventMessage.type}`} role={message.type === 'error' ? 'alert' : 'status'}>{eventMessage.text}</p>}
           {events.length === 0 ? (
             <div className="profile-empty-state">
               <span aria-hidden="true">🎉</span>
