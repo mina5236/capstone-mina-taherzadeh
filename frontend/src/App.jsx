@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import LoginPage from './LoginPage'
 import SignUpPage from './SignUpPage'
 import DashboardPage from './DashboardPage'
 import ProfilePage from './ProfilePage'
 import EventsPage from './EventsPage'
 import MyEventsPage from './MyEventsPage'
-import ClubRequestPage from './ClubRequestPage'
-import AdminClubRequestsPage from './AdminClubRequestsPage'
-import AdminDashboardPage from './AdminDashboardPage'
-import AdminUsersPage from './AdminUsersPage'
-import AdminClubsPage from './AdminClubsPage'
-import ClubEventsPage from './ClubEventsPage'
 import ClubsPage from './ClubsPage'
 import SavedEventsPage from './SavedEventsPage'
 import { API } from './config.js'
+// Rarely used pages load only when opened, so the first page loads faster (NF4.1).
+const ClubRequestPage = lazy(() => import('./ClubRequestPage'))
+const AdminClubRequestsPage = lazy(() => import('./AdminClubRequestsPage'))
+const AdminDashboardPage = lazy(() => import('./AdminDashboardPage'))
+const AdminUsersPage = lazy(() => import('./AdminUsersPage'))
+const AdminClubsPage = lazy(() => import('./AdminClubsPage'))
+const ClubEventsPage = lazy(() => import('./ClubEventsPage'))
 
 const PAGE_TITLES = {
   login: 'Log In',
@@ -33,7 +34,7 @@ const PAGE_TITLES = {
   adminClubs: 'Manage Clubs',
 }
 
-function App() {
+function AppContent() {
   const [currentUser, setCurrentUser] = useState(null)
   const resetToken = new URLSearchParams(window.location.search).get('resetToken')
   const [view, setView] = useState('dashboard')
@@ -193,6 +194,14 @@ function App() {
       resetToken={resetToken}
       onResetTokenCleared={clearResetToken}
     />
+  )
+}
+
+function App() {
+  return (
+    <Suspense fallback={<p className="page-loading" role="status">Loading...</p>}>
+      <AppContent />
+    </Suspense>
   )
 }
 
