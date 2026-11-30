@@ -48,6 +48,17 @@ function DashboardPage({ user, onLogout, onNavigate }) {
   const stats = { eventsJoined: registeredEvents.length, clubsFollowed: 0, hoursActive: 0 }
 
   const [openMenu, setOpenMenu] = useState(null)
+    // Escape closes an open menu.
+  useEffect(() => {
+    if (!openMenu) return undefined
+
+    const closeOnEscape = (e) => {
+      if (e.key === 'Escape') setOpenMenu(null)
+    }
+
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [openMenu])
   const [searchText, setSearchText] = useState('')
 
   // F6.1: pressing Enter opens the Events page with the search already applied.
@@ -79,6 +90,8 @@ function DashboardPage({ user, onLogout, onNavigate }) {
               type="button"
               className="dashboard-door"
               aria-label="Account"
+              aria-expanded={openMenu === 'account'}
+              aria-haspopup="true"
               onClick={() => toggleMenu('account')}
             >
               🚪
@@ -217,6 +230,8 @@ function DashboardPage({ user, onLogout, onNavigate }) {
           type="button"
           className="fab-button"
           aria-label="Quick actions"
+          aria-expanded={openMenu === 'quickActions'}
+          aria-haspopup="true"
           onClick={() => toggleMenu('quickActions')}
         >
           +

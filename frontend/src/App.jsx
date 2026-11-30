@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import LoginPage from './LoginPage'
 import SignUpPage from './SignUpPage'
 import DashboardPage from './DashboardPage'
@@ -15,6 +15,24 @@ import ClubsPage from './ClubsPage'
 import SavedEventsPage from './SavedEventsPage'
 import { API } from './config.js'
 
+const PAGE_TITLES = {
+  login: 'Log In',
+  signup: 'Sign Up',
+  dashboard: 'Dashboard',
+  profile: 'My Profile',
+  events: 'Campus Events',
+  eventDetails: 'Event Details',
+  myEvents: 'My Registered Events',
+  savedEvents: 'My Wish List',
+  clubs: 'Browse Clubs',
+  clubRequest: 'Request a Club',
+  manageEvents: 'Manage My Events',
+  adminDashboard: 'Admin Panel',
+  adminRequests: 'Club Requests',
+  adminUsers: 'Manage Users',
+  adminClubs: 'Manage Clubs',
+}
+
 function App() {
   const [currentUser, setCurrentUser] = useState(null)
   const resetToken = new URLSearchParams(window.location.search).get('resetToken')
@@ -22,6 +40,12 @@ function App() {
   const [selectedEventId, setSelectedEventId] = useState(null)
   const [eventOrigin, setEventOrigin] = useState('dashboard')
   const [eventsSearch, setEventsSearch] = useState('')
+
+  // Each page gets its own title, so screen readers announce the new page (WCAG 2.4.2).
+  useEffect(() => {
+    const key = currentUser ? view : view === 'signup' ? 'signup' : 'login'
+    document.title = `${PAGE_TITLES[key] || 'Campus Connect'} | Campus Connect`
+  }, [view, currentUser])
 
   const openEvent = (eventId, origin) => {
     setEventOrigin(origin)
