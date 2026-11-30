@@ -1,0 +1,75 @@
+/* Phones */
+@media (max-width: 640px) {
+  /* Room above the title for the back button */
+  .profile-banner {
+    padding: 72px 16px 56px;
+  }
+
+  .profile-body {
+    padding: 18px 14px 48px;
+  }
+
+  .profile-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  /* Search, filters, chips */
+  .search-form .search-btn,
+  .filter-fields .search-input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .filter-chip {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+
+  /* Pagination: page number on top, Previous and Next side by side */
+  .pagination {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .page-info {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .pagination .page-btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Row buttons use the full width, so they are all the same size */
+  .profile-info-row .primary-btn,
+  .profile-info-row .secondary-btn {
+    width: 100%;
+  }
+
+  .managed-event-row > div {
+    flex: 1 1 auto;
+  }
+
+  /* Keep the + button from covering the last card */
+  .dashboard-body {
+    padding: 20px 16px 96px;
+  }
+
+  .fab-wrapper {
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .dropdown-panel {
+    max-width: calc(100vw - 32px);
+  }
+}
+
+/* Tablets: keep the inner pages from stretching too wide */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .profile-body {
+    max-width: 680px;
+  }
+}
