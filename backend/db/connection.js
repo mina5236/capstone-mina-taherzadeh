@@ -80,4 +80,12 @@ db.exec(`
 
 
 
-module.exports = db
+// Indexes keep the event list, registrations and the Week 10/11 search fast as the data grows (NF4.1, NF4.2).
+db.exec(`
+  CREATE INDEX IF NOT EXISTS idx_events_club ON events(club_id);
+  CREATE INDEX IF NOT EXISTS idx_events_date ON events(event_date);
+  CREATE INDEX IF NOT EXISTS idx_registrations_event ON event_registrations(event_id, status);
+  CREATE INDEX IF NOT EXISTS idx_registrations_user ON event_registrations(user_id, status);
+  CREATE INDEX IF NOT EXISTS idx_saved_user ON saved_events(user_id);
+  CREATE INDEX IF NOT EXISTS idx_clubs_status ON clubs(status);
+`)
