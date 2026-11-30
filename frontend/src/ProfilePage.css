@@ -538,3 +538,38 @@
   color: #2d365e;
   text-align: center;
 }
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-weight: 700;
+  color: #2d365e;
+  cursor: pointer;
+}
+
+.checkbox-row input {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  accent-color: #b83a76;
+}
+
+.recent-searches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.recent-clear {
+  border: none;
+  background: none;
+  padding: 8px 4px;
+  color: #b83a76;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

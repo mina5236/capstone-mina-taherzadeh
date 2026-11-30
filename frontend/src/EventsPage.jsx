@@ -4,6 +4,42 @@ import { API } from './config.js'
 
 // A response without page information (no ?page= was sent) counts as one single page.
 const singlePage = (list) => ({ page: 1, totalPages: 1, totalEvents: list.length })
+const MAX_RECENT = 5
+
+// F6.1.7: recent searches stay in this browser only, one list per user.
+function loadRecent(userId) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(`recentSearches:${userId}`))
+    return Array.isArray(saved) ? saved.filter((item) => typeof item === 'string').slice(0, MAX_RECENT) : []
+  } catch {
+    return []
+  }
+}
+
+function saveRecent(userId, term) {
+  const next = [term, ...loadRecent(userId).filter((item) => item.toLowerCase() !== term.toLowerCase())].slice(
+    0,
+    MAX_RECENT
+  )
+
+  try {
+    localStorage.setItem(`recentSearches:${userId}`, JSON.stringify(next))
+  } catch {
+    // Storage can be blocked. The list still works for this visit.
+  }
+
+  return next
+}
+
+function clearRecent(userId) {
+  try {
+    localStorage.removeItem(`recentSearches:${userId}`)
+  } catch {
+    // ignored on purpose
+  }
+
+  return []
+}
 
 function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSearch = '' }) {
   const [events, setEvents] = useState([])
@@ -21,6 +57,7 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
   const [filters, setFilters] = useState({ eventName: '', clubName: '' })
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, totalEvents: 0 }) // F8: which page is showing
   const latestRequest = useRef(0)
+  const [recentSearches, setRecentSearches] = useState(() => loadRecent(user.id))
   const authHeaders = { Authorization: `Bearer ${user.sessionToken}` }
 
   useEffect(() => {
@@ -198,7 +235,20 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
   }
 
   // F6.1: a new search keeps the filters and starts at page 1. An empty search shows the full list.
-  const runSearch = (text) => fetchEvents({ search: text.trim(), ...filters, page: 1 })
+  const runSearch = (text) => {
+  const term = text.trim()
+
+  if (term) setRecentSearches(saveRecent(user.id, term))
+    return fetchEvents({ search: term, ...filters, page: 1 })
+  }
+
+  // F6.1.7: click a recent search to run it again.
+  const repeatSearch = (term) => {
+    setSearchText(term)
+    runSearch(term)
+  }
+
+  const forgetSearches = () => setRecentSearches(clearRecent(user.id))
 
   // F8.1.3: go to another page. The search and filters stay.
   const goToPage = (page) => fetchEvents({ search: activeSearch, ...filters, page })
@@ -222,7 +272,7 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
   // F7.1.6: the list updates by itself a moment after the user stops typing in a filter.
   useEffect(() => {
     const timer = setTimeout(() => {
-      const next = { eventName: eventNameInput.trim(), clubName: clubNameInput.trim() }
+    const next = { eventName: eventNameInput.trim(), clubName: clubNameInput.trim() }
 
       if (next.eventName !== filters.eventName || next.clubName !== filters.clubName) {
         fetchEvents({ search: activeSearch, ...next, page: 1 })
@@ -399,6 +449,25 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
               </button>
             )}
           </form>
+          {recentSearches.length > 0 && (
+            <div className="recent-searches" role="group" aria-label="Recent searches">
+              <span className="profile-info-label">Recent:</span>
+              {recentSearches.map((term) => (
+                <button
+                  type="button"
+                  key={term}
+                  className="filter-chip"
+                  disabled={searching}
+                  onClick={() => repeatSearch(term)}
+                >
+                  🕘 {term}
+                </button>
+              ))}
+              <button type="button" className="recent-clear" onClick={forgetSearches}>
+                Clear history
+              </button>
+            </div>
+          )}
           {feedback}
         </section>
 
