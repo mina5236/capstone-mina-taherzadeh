@@ -308,6 +308,7 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
                 <p className="profile-info-label">Spots</p>
                 <p className="profile-info-value">
                   {selected.currentCount} / {selected.maxCapacity} registered ({spotsLeft} left)
+                  {selected.isWaitlisted ? ' · ⏳ You are on the waitlist' : isFull && selected.waitlistEnabled ? ' · Waitlist open' : ''}
                 </p>
               </div>
             </div>
@@ -324,14 +325,27 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
             >
               {submitting ? 'Cancelling...' : 'Cancel Registration'}
             </button>
+          ) : selected.isWaitlisted ? (
+            <button
+              type="button"
+              className="secondary-btn"
+              disabled={submitting}
+              onClick={() => changeRegistration(selected.id, 'DELETE')}
+            >
+              {submitting ? 'Leaving...' : 'Leave Waitlist'}
+            </button>
           ) : (
             <button
               type="button"
               className="primary-btn"
-              disabled={submitting || isFull}
+              disabled={submitting || (isFull && !selected.waitlistEnabled)}
               onClick={() => changeRegistration(selected.id, 'POST')}
             >
-              {isFull ? 'Event Full' : submitting ? 'Registering...' : 'Register'}
+              {isFull
+                ? selected.waitlistEnabled
+                  ? submitting ? 'Joining...' : 'Join Waitlist'
+                  : 'Event Full'
+                : submitting ? 'Registering...' : 'Register'}
             </button>
           )}
           
@@ -467,6 +481,7 @@ function EventsPage({ user, onBack, onLogout, initialEventId = null, initialSear
                   <p className="profile-info-label">
                     📅 {item.date} · 🏛️ {item.clubName}
                     {item.isRegistered ? ' · ✅ Registered' : ''}
+                    {item.isWaitlisted ? ' · ⏳ Waitlisted' : ''}
                     {item.isSaved ? ' · ⭐ Saved' : ''}
                   </p>
                   <button type="button" className="secondary-btn" onClick={() => selectEvent(item.id)}>

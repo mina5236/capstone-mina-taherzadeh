@@ -17,7 +17,7 @@ function MyEventsPage({ user, onBack, onBrowse, onLogout }) {
         if (res.status === 401) onLogout()
         return res.ok ? res.json() : { events: [] }
       })
-      .then((data) => setEvents(data.events.filter((item) => item.isRegistered)))
+      .then((data) => setEvents(data.events.filter((item) => item.isRegistered || item.isWaitlisted)))
       .catch(() => setMessage({ text: 'Could not load your events.', type: 'error' }))
       .finally(() => setLoading(false))
   }, [user.id])
@@ -76,13 +76,14 @@ function MyEventsPage({ user, onBack, onBrowse, onLogout }) {
                   <p className="profile-info-value">{item.title}</p>
                   <p className="profile-info-label">📅 {item.date}</p>
                   <p className="profile-info-label">🏛️ {item.clubName} · 📍 {item.location}</p>
+                  {item.isWaitlisted && <p className="profile-info-label">⏳ On the waitlist</p>}
                   <button
                     type="button"
                     className="secondary-btn"
                     disabled={cancellingId === item.id}
                     onClick={() => cancel(item.id)}
                   >
-                    {cancellingId === item.id ? 'Cancelling...' : 'Cancel'}
+                  {cancellingId === item.id ? 'Cancelling...' : item.isWaitlisted ? 'Leave Waitlist' : 'Cancel'}
                   </button>
                 </div>
               </div>
