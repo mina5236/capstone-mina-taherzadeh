@@ -6,6 +6,7 @@ import { API } from './config.js'
 // F4.4: the students registered for one event.
 function ClubEventStudents({ user, event, onBack, onLogout }) {
   const [students, setStudents] = useState([])
+  const [waitlist, setWaitlist] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -27,6 +28,7 @@ function ClubEventStudents({ user, event, onBack, onLogout }) {
         }
 
         setStudents(data.students)
+        setWaitlist(data.waitlist || [])
       } catch (err) {
         setError(err.message)
       } finally {
@@ -86,6 +88,31 @@ function ClubEventStudents({ user, event, onBack, onLogout }) {
             ))
           )}
         </section>
+        {(event.waitlistEnabled || waitlist.length > 0) && (
+          <section className="profile-card">
+            <h2>⏳ Waitlist ({waitlist.length})</h2>
+            {waitlist.length === 0 ? (
+              <div className="profile-empty-state">
+                <span aria-hidden="true">⏳</span>
+                <p>Nobody is on the waitlist</p>
+              </div>
+            ) : (
+              waitlist.map((student, index) => (
+                <div className="profile-info-row" key={student.studentId}>
+                  <div>
+                    <p className="profile-info-value">
+                      {index + 1}. {student.fullName}
+                    </p>
+                    <p className="profile-info-label">
+                      🆔 {student.studentId} · ✉️ {student.email}
+                    </p>
+                    <p className="profile-info-label">Joined waitlist {student.registeredAt}</p>
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+        )}
       </div>
     </main>
   )

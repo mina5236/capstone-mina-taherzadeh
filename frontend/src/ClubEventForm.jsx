@@ -21,7 +21,8 @@ function ClubEventForm({ user, clubs, event, onCancel, onSaved, onLogout }) {
     date: isEditing ? event.date.slice(0, 10) : '',
     time: isEditing ? event.date.slice(11, 16) : '',
     location: isEditing ? event.location : '',
-    maxCapacity: isEditing ? String(event.maxCapacity) : ''
+    maxCapacity: isEditing ? String(event.maxCapacity) : '',
+    waitlistEnabled: isEditing ? Boolean(event.waitlistEnabled) : false
   })
   const [message, setMessage] = useState({ text: '', type: '' })
   const [submitting, setSubmitting] = useState(false)
@@ -79,7 +80,8 @@ function ClubEventForm({ user, clubs, event, onCancel, onSaved, onLogout }) {
             date: form.date,
             time: form.time,
             location: form.location,
-            maxCapacity: Number(form.maxCapacity)
+            maxCapacity: Number(form.maxCapacity),
+            waitlistEnabled: form.waitlistEnabled
           })
         }
       )
@@ -183,6 +185,16 @@ function ClubEventForm({ user, clubs, event, onCancel, onSaved, onLogout }) {
                   onChange={handleChange}
                 />
               </div>
+            </label>
+            <label className="checkbox-row" htmlFor="waitlistEnabled">
+              <input
+                id="waitlistEnabled"
+                name="waitlistEnabled"
+                type="checkbox"
+                checked={form.waitlistEnabled}
+                onChange={(e) => setForm((prev) => ({ ...prev, waitlistEnabled: e.target.checked }))}
+              />
+              <span>⏳ Enable a waitlist when the event is full</span>
             </label>
 
             {message.text && <p className={`form-message ${message.type}`}>{message.text}</p>}
