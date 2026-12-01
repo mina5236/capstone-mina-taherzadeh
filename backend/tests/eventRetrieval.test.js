@@ -75,7 +75,9 @@ describe('event retrieval (F5.2)', () => {
       clubName: 'Chess Club',
       maxCapacity: 50,
       currentCount: 0,
+      waitlistEnabled: false,
       isRegistered: false,
+      isWaitlisted: false,
       isSaved: false,
     })
   })

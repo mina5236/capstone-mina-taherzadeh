@@ -135,6 +135,7 @@ describe('ClubEventsPage (event management)', () => {
       time: '18:00',
       location: 'Room 204',
       maxCapacity: 30,
+      waitlistEnabled: false,
     })
   })
 
@@ -198,6 +199,7 @@ describe('ClubEventsPage (event management)', () => {
       time: '10:00',
       location: 'Main Hall',
       maxCapacity: 50,
+      waitlistEnabled: false,
     })
   })
 

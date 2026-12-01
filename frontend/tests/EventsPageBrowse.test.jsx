@@ -24,7 +24,8 @@ const json = (body, status = 200) => ({ ok: status >= 200 && status < 300, statu
 // Answers each request by "METHOD /path". Anything unexpected makes the test fail.
 function mockApi(handlers) {
   global.fetch = jest.fn(async (url, options = {}) => {
-    const key = `${options.method || 'GET'} ${String(url).replace(API, '')}`
+    // Ignore the query string (?page=1, ?search=...), so "GET /events?page=1" still matches "GET /events".
+    const key = `${options.method || 'GET'} ${String(url).replace(API, '').split('?')[0]}`
     const handler = handlers[key]
     if (!handler) throw new Error(`Unexpected request: ${key}`)
     return typeof handler === 'function' ? handler(options) : handler
