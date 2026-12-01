@@ -89,3 +89,4 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_saved_user ON saved_events(user_id);
   CREATE INDEX IF NOT EXISTS idx_clubs_status ON clubs(status);
 `)
+module.exports = db
