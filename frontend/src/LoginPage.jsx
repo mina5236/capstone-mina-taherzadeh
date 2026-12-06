@@ -117,7 +117,7 @@ function LoginPage({ onLoginSuccess, onCreateAccount, resetToken, onResetTokenCl
   }
 
   return (
-    <main className="page-shell">
+    <main id="main" tabIndex={-1} className="page-shell">
       <section className="login-card">
         <header className="brand-block">
           <div className="brand-badge" aria-label="Campus Connect logo">

@@ -72,7 +72,7 @@ function AdminClubRequestsPage({ user, onBack, onLogout }) {
 
   if (error) {
     return (
-      <main className="profile-shell">
+      <main id="main" tabIndex={-1} className="profile-shell">
         <p className="form-message error" role="alert">{error}</p>
         <button type="button" className="secondary-btn" onClick={onBack}>
           ← Back to Dashboard
@@ -86,7 +86,7 @@ function AdminClubRequestsPage({ user, onBack, onLogout }) {
   }
 
   return (
-    <main className="profile-shell">
+    <main id="main" tabIndex={-1} className="profile-shell">
       <header className="profile-banner">
         <button type="button" className="profile-back-btn" onClick={onBack} aria-label="Back to dashboard">
           ←

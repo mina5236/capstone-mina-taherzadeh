@@ -69,7 +69,7 @@ function ClubsPage({ user, onBack, onLogout, onOpenEvent }) {
 
   if (error) {
     return (
-      <main className="profile-shell">
+      <main id="main" tabIndex={-1} className="profile-shell">
         <p className="form-message error" role="alert">{error}</p>
         <button type="button" className="secondary-btn" onClick={onBack}>
           ← Back to Dashboard
@@ -84,7 +84,7 @@ function ClubsPage({ user, onBack, onLogout, onOpenEvent }) {
 
   if (selectedClub) {
     return (
-      <main className="profile-shell">
+      <main id="main" tabIndex={-1} className="profile-shell">
         <header className="profile-banner">
           <button
             type="button"
@@ -138,7 +138,7 @@ function ClubsPage({ user, onBack, onLogout, onOpenEvent }) {
   }
 
   return (
-    <main className="profile-shell">
+    <main id="main" tabIndex={-1} className="profile-shell">
       <header className="profile-banner">
         <button type="button" className="profile-back-btn" onClick={onBack} aria-label="Back to dashboard">
           ←

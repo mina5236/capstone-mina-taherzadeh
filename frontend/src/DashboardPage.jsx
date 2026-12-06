@@ -108,7 +108,7 @@ function DashboardPage({ user, onLogout, onNavigate }) {
         </div>
       </header>
 
-      <main className="dashboard-body">
+      <main id="main" tabIndex={-1} className="dashboard-body">
         <section className="dashboard-greeting">
           <h1>Hey, {firstName}! 👋</h1>
           <p>✨ Ready for some fun today? ✨</p>

@@ -104,7 +104,7 @@ function ClubEventForm({ user, clubs, event, onCancel, onSaved, onLogout }) {
   }
 
   return (
-    <main className="profile-shell">
+    <main id="main" tabIndex={-1} className="profile-shell">
       <header className="profile-banner">
         <button type="button" className="profile-back-btn" onClick={onCancel} aria-label="Back to my events">
           ←
