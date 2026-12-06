@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import LoginPage from './LoginPage'
 import SignUpPage from './SignUpPage'
 import DashboardPage from './DashboardPage'
@@ -7,6 +7,7 @@ import EventsPage from './EventsPage'
 import MyEventsPage from './MyEventsPage'
 import ClubsPage from './ClubsPage'
 import SavedEventsPage from './SavedEventsPage'
+import ErrorBoundary from './ErrorBoundary'
 import { API } from './config.js'
 // Rarely used pages load only when opened, so the first page loads faster (NF4.1).
 const ClubRequestPage = lazy(() => import('./ClubRequestPage'))
@@ -41,6 +42,15 @@ function AppContent() {
   const [selectedEventId, setSelectedEventId] = useState(null)
   const [eventOrigin, setEventOrigin] = useState('dashboard')
   const [eventsSearch, setEventsSearch] = useState('')
+  // Remembers the page the user was on before this one, for the error page's Go Back button.
+  const previousView = useRef('dashboard')
+
+  useEffect(() => {
+    const leavingView = view
+    return () => {
+      previousView.current = leavingView
+    }
+  }, [view])
 
   // Each page gets its own title, so screen readers announce the new page (WCAG 2.4.2).
   useEffect(() => {
@@ -85,7 +95,7 @@ function AppContent() {
   const clearResetToken = () => {
     window.history.replaceState({}, '', window.location.pathname)
   }
-
+  const renderPage = () => {
   if (currentUser) {
     if (view === 'profile') {
       return <ProfilePage user={currentUser} onBack={() => setView('dashboard')} onLogout={handleLogout} onProfileUpdated={handleProfileUpdated}/>
@@ -194,6 +204,17 @@ function AppContent() {
       resetToken={resetToken}
       onResetTokenCleared={clearResetToken}
     />
+  )
+}
+
+return (
+    <ErrorBoundary
+      onHome={() => setView('dashboard')}
+      onBack={() => setView(previousView.current)}
+      onBrowse={() => setView('events')}
+    >
+      {renderPage()}
+    </ErrorBoundary>
   )
 }
 
