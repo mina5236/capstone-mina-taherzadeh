@@ -53,7 +53,7 @@ function DashboardPage({ user, onLogout, onNavigate }) {
     .slice(0, 2)
     .map(({ event }) => event)
   const registeredEvents = events.filter((item) => item.isRegistered)
-  const popularClubs = [...clubs].sort((a, b) => b.eventCount - a.eventCount).slice(0, 3)
+  const popularClubs = [...clubs].sort((a, b) => b.eventCount - a.eventCount).slice(0, 2)
   const stats = { eventsJoined: registeredEvents.length, activeClubs: clubs.length, hoursActive: 0 }
 
   const [openMenu, setOpenMenu] = useState(null)
@@ -194,12 +194,19 @@ function DashboardPage({ user, onLogout, onNavigate }) {
           {popularClubs.length === 0 ? (
             <EmptyStateCard icon="👥" text="No active clubs yet" />
           ) : (
-            <div className="clubs-grid">
-              {popularClubs.map((club) => (
-                <div className="club-card" key={club.id}>
-                  {club.name} · {club.eventCount} {club.eventCount === 1 ? 'event' : 'events'}
-                </div>
-              ))}
+              <div className="events-grid">
+                {popularClubs.map((club) => (
+                  <button
+                    type="button"
+                    className="event-card"
+                    key={club.id}
+                    onClick={() => onNavigate('clubs')}
+                  >
+                    <strong>{club.name}</strong>
+                    <p>🎪 {club.eventCount} {club.eventCount === 1 ? 'event' : 'events'}</p>
+                    <p>{(club.description || '').slice(0, 70)}{(club.description || '').length > 70 ? '…' : ''}</p>
+                  </button>
+                ))}
             </div>
           )}
         </section>
