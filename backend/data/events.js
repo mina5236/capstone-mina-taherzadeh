@@ -44,7 +44,7 @@ function escapeLike(value) {
 }
 
 // How many events one page shows (F8.1.1). The server decides this, not the browser.
-const PAGE_SIZE = 6
+const PAGE_SIZE = 4
 
 // Builds the "AND (...)" part of a query: every word of the text must match one of the given columns.
 // Upper and lower case do not matter, and partial words work ("ches" finds "Chess").
