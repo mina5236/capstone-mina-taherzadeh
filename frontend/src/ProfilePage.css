@@ -532,6 +532,10 @@
   padding: 0 18px;
   font-size: 0.95rem;
 }
+/* A disabled page button means there is no page that way, so show "not allowed", not "loading". */
+.pagination .page-btn:disabled {
+  cursor: not-allowed;
+}
 
 .page-info {
   font-weight: 700;

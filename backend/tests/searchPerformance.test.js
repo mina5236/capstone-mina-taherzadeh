@@ -75,7 +75,7 @@ describe('search response time (A17, NF4.2)', () => {
     ['club name keyword', { search: 'robotics club', page: '1' }],
     ['two keywords', { search: 'yoga meetup', page: '1' }],
     ['keyword with no match', { search: 'zzzzzz', page: '1' }],
-    ['keyword on the last page', { search: 'meetup', page: '1666' }],
+    ['keyword on the last page', { search: 'meetup', page: '2500' }],
   ])('%s answers in under 2 seconds', async (_name, query) => {
     await timed(query) // first call warms up the database cache
 

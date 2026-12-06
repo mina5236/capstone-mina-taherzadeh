@@ -178,6 +178,6 @@ describe('search logic (F6.1)', () => {
     const result = listEvents(student, { search: 'chess', page: 1 })
 
     expect(result.events).toHaveLength(3)
-    expect(result.pagination).toEqual({ page: 1, pageSize: 6, totalEvents: 3, totalPages: 1 })
+    expect(result.pagination).toEqual({ page: 1, pageSize: 4, totalEvents: 3, totalPages: 1 })
   })
 })

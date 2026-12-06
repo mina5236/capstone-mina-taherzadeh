@@ -158,7 +158,7 @@ describe('search endpoint GET /events?search= (A13, F6.1)', () => {
 
     expect(response.status).toBe(200)
     expect(response.body.events).toHaveLength(3)
-    expect(response.body.pagination).toEqual({ page: 1, pageSize: 6, totalEvents: 3, totalPages: 1 })
+    expect(response.body.pagination).toEqual({ page: 1, pageSize: 4, totalEvents: 3, totalPages: 1 })
   })
 
   test('% and _ are normal characters, not wildcards', async () => {

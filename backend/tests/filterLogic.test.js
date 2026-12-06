@@ -154,35 +154,35 @@ describe('pagination logic (F8.1)', () => {
   test('a page holds a fixed number of events and says how many there are (F8.1.1)', () => {
     const result = listEvents(student, { page: 1 })
 
-    expect(result.events).toHaveLength(6)
-    expect(result.pagination).toEqual({ page: 1, pageSize: 6, totalEvents: 14, totalPages: 3 })
+    expect(result.events).toHaveLength(4)
+    expect(result.pagination).toEqual({ page: 1, pageSize: 4, totalEvents: 14, totalPages: 4 })
   })
 
   test('the last page holds the rest', () => {
-    const result = listEvents(student, { page: 3 })
+    const result = listEvents(student, { page: 4 })
 
     expect(result.events).toHaveLength(2)
-    expect(result.pagination.page).toBe(3)
+    expect(result.pagination.page).toBe(4)
   })
 
   test('pages do not overlap and together hold every event in date order (F8.1.3)', () => {
     const everything = listEvents(student).events.map((item) => item.id)
-    const pages = [1, 2, 3].flatMap((page) => listEvents(student, { page }).events.map((item) => item.id))
+    const pages = [1, 2, 3, 4].flatMap((page) => listEvents(student, { page }).events.map((item) => item.id))
 
     expect(pages).toEqual(everything)
     expect(new Set(pages).size).toBe(14)
   })
 
   test('the number of pages rounds up, and a full last page does not add an empty page', () => {
-    expect(listEvents(student, { page: 1 }).pagination.totalPages).toBe(3) // 14 events
+    expect(listEvents(student, { page: 1 }).pagination.totalPages).toBe(4) // 14 events
 
     db.prepare("DELETE FROM events WHERE title IN ('Chess Night 8', 'Chess Night 9')").run() // 12 events
 
-    expect(listEvents(student, { page: 1 }).pagination.totalPages).toBe(2)
+    expect(listEvents(student, { page: 1 }).pagination.totalPages).toBe(3)
   })
 
   test('a page number outside the range is moved to the nearest real page', () => {
-    expect(listEvents(student, { page: 99 }).pagination.page).toBe(3)
+    expect(listEvents(student, { page: 99 }).pagination.page).toBe(4)
     expect(listEvents(student, { page: 99 }).events).toHaveLength(2)
     expect(listEvents(student, { page: 0 }).pagination.page).toBe(1)
     expect(listEvents(student, { page: -5 }).pagination.page).toBe(1)
@@ -190,26 +190,26 @@ describe('pagination logic (F8.1)', () => {
 
   test('pagination counts only the events that match the filters (F8.1.5)', () => {
     const first = listEvents(student, { eventName: 'chess', page: 1 })
-    const second = listEvents(student, { eventName: 'chess', page: 2 })
+    const last = listEvents(student, { eventName: 'chess', page: 3 })
 
-    expect(first.events).toHaveLength(6)
-    expect(first.pagination).toEqual({ page: 1, pageSize: 6, totalEvents: 10, totalPages: 2 })
-    expect(second.events).toHaveLength(4)
-    expect(second.events.every((item) => /chess/i.test(item.title))).toBe(true)
+    expect(first.events).toHaveLength(4)
+    expect(first.pagination).toEqual({ page: 1, pageSize: 4, totalEvents: 10, totalPages: 3 })
+    expect(last.events).toHaveLength(2)
+    expect(last.events.every((item) => /chess/i.test(item.title))).toBe(true)
   })
 
   test('pagination also works with a search', () => {
     const result = listEvents(student, { search: 'painting', page: 1 })
 
-    expect(result.events).toHaveLength(5)
-    expect(result.pagination).toEqual({ page: 1, pageSize: 6, totalEvents: 5, totalPages: 1 })
+    expect(result.events).toHaveLength(4)
+    expect(result.pagination).toEqual({ page: 1, pageSize: 4, totalEvents: 5, totalPages: 2 })
   })
 
   test('no matches gives page 1 of 1 with zero events', () => {
     const result = listEvents(student, { eventName: 'zzz', page: 1 })
 
     expect(result.events).toEqual([])
-    expect(result.pagination).toEqual({ page: 1, pageSize: 6, totalEvents: 0, totalPages: 1 })
+    expect(result.pagination).toEqual({ page: 1, pageSize: 4, totalEvents: 0, totalPages: 1 })
   })
 
   test('without a page number there is no page information', () => {

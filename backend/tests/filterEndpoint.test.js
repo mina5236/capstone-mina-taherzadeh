@@ -149,30 +149,32 @@ describe('filter endpoint GET /events?eventName=&clubName= (A14, F7.1)', () => {
 })
 
 describe('pagination endpoint GET /events?page= (A15, F8.1)', () => {
-  test('page 1 returns the first 6 events and the page information', async () => {
+  test('page 1 returns the first 4 events and the page information', async () => {
     const response = await get({ page: '1' })
 
     expect(response.status).toBe(200)
-    expect(response.body.events).toHaveLength(6)
-    expect(response.body.pagination).toEqual({ page: 1, pageSize: 6, totalEvents: 14, totalPages: 3 })
+    expect(response.body.events).toHaveLength(4)
+    expect(response.body.pagination).toEqual({ page: 1, pageSize: 4, totalEvents: 14, totalPages: 4 })
   })
 
   test('each page returns different events, in date order', async () => {
     const one = titles(await get({ page: '1' }))
     const two = titles(await get({ page: '2' }))
     const three = titles(await get({ page: '3' }))
+    const four = titles(await get({ page: '4' }))
 
     expect(one[0]).toBe('Chess Night 1')
-    expect(two[0]).toBe('Chess Night 7')
-    expect(three).toEqual(['Painting Class 4', 'Chess Painting Mix'])
-    expect(new Set([...one, ...two, ...three]).size).toBe(14)
+    expect(two[0]).toBe('Chess Night 5')
+    expect(three[0]).toBe('Chess Night 9')
+    expect(four).toEqual(['Painting Class 4', 'Chess Painting Mix'])
+    expect(new Set([...one, ...two, ...three, ...four]).size).toBe(14)
   })
 
   test('a page past the end returns the last page', async () => {
     const response = await get({ page: '99' })
 
     expect(response.status).toBe(200)
-    expect(response.body.pagination.page).toBe(3)
+    expect(response.body.pagination.page).toBe(4)
     expect(response.body.events).toHaveLength(2)
   })
 
@@ -198,25 +200,25 @@ describe('pagination endpoint GET /events?page= (A15, F8.1)', () => {
 
   test('pagination works together with filters (F8.1.5)', async () => {
     const first = await get({ eventName: 'chess', page: '1' })
-    const second = await get({ eventName: 'chess', page: '2' })
+    const last = await get({ eventName: 'chess', page: '3' })
 
-    expect(first.body.pagination).toEqual({ page: 1, pageSize: 6, totalEvents: 10, totalPages: 2 })
-    expect(first.body.events).toHaveLength(6)
-    expect(second.body.events).toHaveLength(4)
-    expect(second.body.events.every((item) => /chess/i.test(item.title))).toBe(true)
+    expect(first.body.pagination).toEqual({ page: 1, pageSize: 4, totalEvents: 10, totalPages: 3 })
+    expect(first.body.events).toHaveLength(4)
+    expect(last.body.events).toHaveLength(2)
+    expect(last.body.events.every((item) => /chess/i.test(item.title))).toBe(true)
   })
 
   test('pagination works together with a search and a filter', async () => {
     const response = await get({ search: 'painting', clubName: 'art', eventName: 'chess', page: '1' })
 
     expect(titles(response)).toEqual(['Chess Painting Mix'])
-    expect(response.body.pagination).toEqual({ page: 1, pageSize: 6, totalEvents: 1, totalPages: 1 })
+    expect(response.body.pagination).toEqual({ page: 1, pageSize: 4, totalEvents: 1, totalPages: 1 })
   })
 
   test('no matches with a page number gives page 1 of 1', async () => {
     const response = await get({ eventName: 'zzz', page: '1' })
 
     expect(response.body.events).toEqual([])
-    expect(response.body.pagination).toEqual({ page: 1, pageSize: 6, totalEvents: 0, totalPages: 1 })
+    expect(response.body.pagination).toEqual({ page: 1, pageSize: 4, totalEvents: 0, totalPages: 1 })
   })
 })
