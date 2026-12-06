@@ -19,6 +19,7 @@ function getEventTime(date) {
 function DashboardPage({ user, onLogout, onNavigate }) {
   const [events, setEvents] = useState([])
   const [now] = useState(() => Date.now())
+  const [clubs, setClubs] = useState([])
 
   useEffect(() => {
     fetch(`${API}/events`, { headers: { Authorization: `Bearer ${user.sessionToken}` } })
@@ -29,6 +30,14 @@ function DashboardPage({ user, onLogout, onNavigate }) {
       .then((data) => setEvents(data.events || []))
       .catch(() => {})
   }, [user.id, user.sessionToken, onLogout])
+
+  // Clubs shown in the Popular Clubs section: the same list as Browse Clubs.
+  useEffect(() => {
+    fetch(`${API}/clubs`, { headers: { Authorization: `Bearer ${user.sessionToken}` } })
+      .then((res) => (res.ok ? res.json() : { clubs: [] }))
+      .then((data) => setClubs(data.clubs || []))
+      .catch(() => {})
+  }, [user.id, user.sessionToken])
 
   const timedEvents = events
     .map((event) => ({ event, time: getEventTime(event.date) }))
@@ -44,8 +53,8 @@ function DashboardPage({ user, onLogout, onNavigate }) {
     .slice(0, 2)
     .map(({ event }) => event)
   const registeredEvents = events.filter((item) => item.isRegistered)
-  const popularClubs = []
-  const stats = { eventsJoined: registeredEvents.length, clubsFollowed: 0, hoursActive: 0 }
+  const popularClubs = [...clubs].sort((a, b) => b.eventCount - a.eventCount).slice(0, 3)
+  const stats = { eventsJoined: registeredEvents.length, activeClubs: clubs.length, hoursActive: 0 }
 
   const [openMenu, setOpenMenu] = useState(null)
     // Escape closes an open menu.
@@ -134,8 +143,8 @@ function DashboardPage({ user, onLogout, onNavigate }) {
           </div>
           <div className="stat-card stat-purple">
             <span className="stat-icon" aria-hidden="true">👥</span>
-            <p className="stat-label">Clubs Followed</p>
-            <p className="stat-value">{stats.clubsFollowed}</p>
+            <p className="stat-label">Active Clubs</p>
+            <p className="stat-value">{stats.activeClubs}</p>
           </div>
           <div className="stat-card stat-yellow">
             <span className="stat-icon" aria-hidden="true">⚡</span>
@@ -176,16 +185,19 @@ function DashboardPage({ user, onLogout, onNavigate }) {
         <section className="dashboard-section">
           <div className="section-heading">
             <h2>⭐ Popular Clubs</h2>
-            <a href="#" className="section-link">Explore All →</a>
+            <a href="#" className="section-link" onClick={(event) => {
+                event.preventDefault()
+                onNavigate('clubs')
+              }}>Explore All →</a>
           </div>
 
           {popularClubs.length === 0 ? (
-            <EmptyStateCard icon="👥" text="No clubs joined yet" />
+            <EmptyStateCard icon="👥" text="No active clubs yet" />
           ) : (
             <div className="clubs-grid">
               {popularClubs.map((club) => (
                 <div className="club-card" key={club.id}>
-                  {club.name}
+                  {club.name} · {club.eventCount} {club.eventCount === 1 ? 'event' : 'events'}
                 </div>
               ))}
             </div>
