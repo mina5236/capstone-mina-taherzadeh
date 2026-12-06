@@ -4,7 +4,7 @@ const registrations = require('../data/registrations')
 const { requireSelf } = require('../utils/requireSelf')
 const { hashPassword, isValidPassword } = require('../utils/password')
 const { isValidEmail, isValidFullName } = require('../utils/validators')
-
+const clubs = require('../data/clubs')
 const router = express.Router()
 
 //viewing profile Picks only safe fields (no password hash) - viewing profile
@@ -30,7 +30,7 @@ router.get('/profile/:userId', requireSelf, (req, res) => {
 
   return res.status(200).json({
     user: toPublicProfile(user),
-    clubs: [],
+    clubs: clubs.listByAdmin(userId),
     events: registrations.findEventsByUser(userId),
     points: 0
   })

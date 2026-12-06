@@ -82,4 +82,14 @@ function findApproved(id) {
   return { id: club.club_id, name: club.club_name, description: club.description, events }
 }
 
-module.exports = { listAll, findById, setStatus, countActive, listApproved, findApproved }
+// F2.3: the active clubs a user runs, so an organizer can see their club on the profile.
+function listByAdmin(userId) {
+  return db
+    .prepare(
+      "SELECT club_id, club_name, description FROM clubs WHERE admin_user_id = ? AND status = 'approved' ORDER BY club_name COLLATE NOCASE"
+    )
+    .all(userId)
+    .map((row) => ({ id: row.club_id, name: row.club_name, description: row.description }))
+}
+
+module.exports = { listAll, findById, setStatus, countActive, listApproved, findApproved, listByAdmin }
