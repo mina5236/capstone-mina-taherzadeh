@@ -222,7 +222,7 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
 
         <section className="profile-card">
           <h2>🎉 My Events</h2>
-          {eventMessage.text && <p className={`form-message ${eventMessage.type}`} role={message.type === 'error' ? 'alert' : 'status'}>{eventMessage.text}</p>}
+          {eventMessage.text && <p className={`form-message ${eventMessage.type}`} role={eventMessage.type === 'error' ? 'alert' : 'status'}>{eventMessage.text}</p>}
           {events.length === 0 ? (
             <div className="profile-empty-state">
               <span aria-hidden="true">🎉</span>
