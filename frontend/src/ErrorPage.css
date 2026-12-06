@@ -1,0 +1,101 @@
+.error-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  color: #fff;
+  background: linear-gradient(120deg, #c13a78 0%, #8a55d0 55%, #a35d00 100%);
+}
+
+.error-logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 1.4rem;
+}
+
+.error-brand {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.error-tag {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.error-main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+  text-align: center;
+}
+
+.error-main:focus {
+  outline: none;
+}
+
+.error-art {
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f5c3dc 0%, #e6d3f7 60%, #f6eaf5 100%);
+  box-shadow: 0 0 0 14px rgba(185, 138, 240, 0.25);
+  font-size: 5.5rem;
+}
+
+.error-main h1 {
+  margin: 0 0 12px;
+  font-size: 1.8rem;
+  color: #2d365e;
+}
+
+.error-text {
+  margin: 0 0 28px;
+  color: #4a4f73;
+  font-size: 1.05rem;
+}
+
+.error-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border: 2px solid #f6c9dc;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(45, 54, 94, 0.08);
+}
+
+.error-btn {
+  min-height: 52px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.error-btn-main {
+  color: #fff;
+  background: linear-gradient(90deg, #b83a76 0%, #a35d00 100%);
+}
+
+.error-btn-pink {
+  color: #b83a76;
+  background: #fff;
+  border-color: #b83a76;
+}
+
+.error-btn-purple {
+  color: #6a4cc4;
+  background: #fff;
+  border-color: #6a4cc4;
+}
