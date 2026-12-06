@@ -170,10 +170,12 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
             <span>🎉 Events</span>
             <strong>{events.length}</strong>
           </div>
+          {clubs.length > 0 && (
           <div className="profile-stat-pill">
             <span>🏛️ Clubs</span>
             <strong>{clubs.length}</strong>
           </div>
+          )}
           <div className="profile-stat-pill">
             <span>⭐ Points</span>
             <strong>{points}</strong>
@@ -200,25 +202,21 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
           </div>
         </section>
 
+        {clubs.length > 0 && (
         <section className="profile-card">
-          <h2>🏛️ My Clubs</h2>
-          {clubs.length === 0 ? (
-            <div className="profile-empty-state">
-              <span aria-hidden="true">🏛️</span>
-              <p>No clubs joined yet</p>
-            </div>
-          ) : (
-            clubs.map((club) => (
-              <div className="profile-info-row" key={club.id}>
-                <span className="profile-info-icon">🏛️</span>
-                <div>
-                  <p className="profile-info-value">{club.name}</p>
-                  <p className="profile-info-label">⭐ Member</p>
-                </div>
+          <h2>🏛️ My Club</h2>
+          {clubs.map((club) => (
+            <div className="profile-info-row" key={club.id}>
+              <span className="profile-info-icon">🏛️</span>
+              <div>
+                <p className="profile-info-value">{club.name}</p>
+                {club.description && <p className="profile-info-label">{club.description}</p>}
+                <p className="profile-info-label">⭐ Club organizer</p>
               </div>
-            ))
-          )}
+            </div>
+          ))}
         </section>
+        )}
 
         <section className="profile-card">
           <h2>🎉 My Events</h2>
