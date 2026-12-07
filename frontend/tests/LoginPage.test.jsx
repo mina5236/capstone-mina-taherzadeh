@@ -137,6 +137,7 @@ describe('App login flow', () => {
   afterEach(() => {
     jest.resetAllMocks()
     window.history.replaceState({}, '', '/')
+    sessionStorage.clear()
   })
 
   test('F1: login with correct credentials opens the dashboard', async () => {
