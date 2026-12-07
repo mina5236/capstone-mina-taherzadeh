@@ -35,10 +35,20 @@ const PAGE_TITLES = {
   adminClubs: 'Manage Clubs',
 }
 
+const SAVED_SESSION = 'campusConnectSession'
+
+function loadSavedSession() {
+  try {
+    return JSON.parse(sessionStorage.getItem(SAVED_SESSION)) || {}
+  } catch {
+    return {}
+  }
+}
+
 function AppContent() {
-  const [currentUser, setCurrentUser] = useState(null)
+  const [currentUser, setCurrentUser] = useState(() => loadSavedSession().user || null)
   const resetToken = new URLSearchParams(window.location.search).get('resetToken')
-  const [view, setView] = useState('dashboard')
+  const [view, setView] = useState(() => loadSavedSession().view || 'dashboard')
   const [selectedEventId, setSelectedEventId] = useState(null)
   const [eventOrigin, setEventOrigin] = useState('dashboard')
   const [eventsSearch, setEventsSearch] = useState('')
@@ -57,6 +67,20 @@ function AppContent() {
     const key = currentUser ? view : view === 'signup' ? 'signup' : 'login'
     document.title = `${PAGE_TITLES[key] || 'Campus Connect'} | Campus Connect`
   }, [view, currentUser])
+
+  // Keeps the user logged in and on the same page after a browser refresh.
+  useEffect(() => {
+    try {
+      if (currentUser) {
+        const savedView = view === 'eventDetails' ? 'events' : view
+        sessionStorage.setItem(SAVED_SESSION, JSON.stringify({ user: currentUser, view: savedView }))
+      } else {
+        sessionStorage.removeItem(SAVED_SESSION)
+      }
+    } catch {
+      // storage can be blocked; the app still works without it
+    }
+  }, [currentUser, view])
 
   const openEvent = (eventId, origin) => {
     setEventOrigin(origin)
