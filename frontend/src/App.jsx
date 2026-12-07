@@ -74,6 +74,8 @@ function AppContent() {
       if (currentUser) {
         const savedView = view === 'eventDetails' ? 'events' : view
         sessionStorage.setItem(SAVED_SESSION, JSON.stringify({ user: currentUser, view: savedView }))
+      } else if (view === 'signup') {
+        sessionStorage.setItem(SAVED_SESSION, JSON.stringify({ view: 'signup' }))
       } else {
         sessionStorage.removeItem(SAVED_SESSION)
       }
