@@ -43,6 +43,22 @@ describe('ProfilePage', () => {
     expect(screen.getByText('25')).toBeInTheDocument()
   })
 
+  test('F2.5: shows the club name, description and logo', async () => {
+    const data = await profileResponse.json()
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        ...data,
+        clubs: [{ id: 1, name: 'Chess Club', description: 'We play chess', logoUrl: 'https://example.com/chess.png' }],
+      }),
+    })
+    render(<ProfilePage user={signedInUser} />)
+
+    expect(await screen.findByText('Chess Club')).toBeInTheDocument()
+    expect(screen.getByText('We play chess')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Chess Club logo' })).toHaveAttribute('src', 'https://example.com/chess.png')
+  })
+
   test('F5: saves changes to the name, email, and password', async () => {
     const user = userEvent.setup()
     global.fetch

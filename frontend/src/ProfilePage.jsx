@@ -207,7 +207,11 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
           <h2>🏛️ My Club</h2>
           {clubs.map((club) => (
             <div className="profile-info-row" key={club.id}>
-              <span className="profile-info-icon">🏛️</span>
+              {club.logoUrl && /^https?:\/\//.test(club.logoUrl) ? (
+                <img className="profile-club-logo" src={club.logoUrl} alt={`${club.name} logo`} />
+              ) : (
+                <span className="profile-info-icon" aria-hidden="true">🏛️</span>
+              )}
               <div>
                 <p className="profile-info-value">{club.name}</p>
                 {club.description && <p className="profile-info-label">{club.description}</p>}

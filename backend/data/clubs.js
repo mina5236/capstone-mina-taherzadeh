@@ -86,10 +86,10 @@ function findApproved(id) {
 function listByAdmin(userId) {
   return db
     .prepare(
-      "SELECT club_id, club_name, description FROM clubs WHERE admin_user_id = ? AND status = 'approved' ORDER BY club_name COLLATE NOCASE"
+      "SELECT club_id, club_name, description, logo_url FROM clubs WHERE admin_user_id = ? AND status = 'approved' ORDER BY club_name COLLATE NOCASE"
     )
     .all(userId)
-    .map((row) => ({ id: row.club_id, name: row.club_name, description: row.description }))
+    .map((row) => ({ id: row.club_id, name: row.club_name, description: row.description, logoUrl: row.logo_url }))
 }
 
 module.exports = { listAll, findById, setStatus, countActive, listApproved, findApproved, listByAdmin }
