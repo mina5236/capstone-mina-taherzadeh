@@ -54,7 +54,7 @@ function DashboardPage({ user, onLogout, onNavigate }) {
     .map(({ event }) => event)
   const registeredEvents = events.filter((item) => item.isRegistered)
   const popularClubs = [...clubs].sort((a, b) => b.eventCount - a.eventCount).slice(0, 2)
-  const stats = { eventsJoined: registeredEvents.length, activeClubs: clubs.length, hoursActive: 0 }
+  const stats = { eventsJoined: registeredEvents.length, activeClubs: clubs.length }
 
   const [openMenu, setOpenMenu] = useState(null)
     // Escape closes an open menu.
@@ -146,11 +146,7 @@ function DashboardPage({ user, onLogout, onNavigate }) {
             <p className="stat-label">Active Clubs</p>
             <p className="stat-value">{stats.activeClubs}</p>
           </div>
-          <div className="stat-card stat-yellow">
-            <span className="stat-icon" aria-hidden="true">⚡</span>
-            <p className="stat-label">Hours Active</p>
-            <p className="stat-value">{stats.hoursActive}</p>
-          </div>
+          
         </section>
 
         <section className="dashboard-section">
