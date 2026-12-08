@@ -2,6 +2,7 @@ const express = require('express')
 const users = require('../data/users')
 const { hashPassword } = require('../utils/password')
 const { createSessionToken, verifySessionToken, revokeSessionToken } = require('../utils/sessionToken')
+const { logAuth } = require('../utils/logger')
 
 const router = express.Router()
 
@@ -25,6 +26,7 @@ router.post('/login', (req, res) => {
   const user = users.findByEmail(trimmedEmail)
 
   if (!user) {
+    logAuth('login_failed', trimmedEmail, req.ip)
     return res.status(401).json({
       message: 'Invalid email or password.'
     })
@@ -33,17 +35,20 @@ router.post('/login', (req, res) => {
   const enteredHash = hashPassword(password)
 
   if (user.passwordHash !== enteredHash) {
+    logAuth('login_failed', trimmedEmail, req.ip)
     return res.status(401).json({
       message: 'Invalid email or password.'
     })
   }
 
   if (user.isActive === false) {
+    logAuth('login_blocked_deactivated', trimmedEmail, req.ip)
     return res.status(403).json({
       message: 'This account has been deactivated. Please contact an administrator.'
     })
   }
 
+  logAuth('login_success', trimmedEmail, req.ip)
   users.updateLastLogin(user.id)
   const token = createSessionToken(user)
 
@@ -71,6 +76,7 @@ router.post('/logout', (req, res) => {
   }
 
   revokeSessionToken(claims)
+  logAuth('logout', claims.email, req.ip)
 
   return res.status(200).json({
     message: 'Logged out.'

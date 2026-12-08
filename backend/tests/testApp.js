@@ -11,6 +11,7 @@ const adminRoutes = require('../routes/adminRoutes')
 const clubAdminRoutes = require('../routes/clubAdminRoutes')
 const clubsRoutes = require('../routes/clubsRoutes')
 const savedEventsRoutes = require('../routes/savedEventsRoutes')
+const { notFound, errorHandler } = require('../utils/errorHandlers')
 const app = express()
 
 app.use(express.json())
@@ -24,5 +25,7 @@ app.use(adminRoutes)
 app.use(clubAdminRoutes)
 app.use(clubsRoutes)
 app.use(savedEventsRoutes)
+app.use(notFound)
+app.use(errorHandler)
 
 module.exports = app

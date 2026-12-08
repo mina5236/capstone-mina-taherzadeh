@@ -13,6 +13,7 @@ const clubAdminRoutes = require('./routes/clubAdminRoutes')
 const clubsRoutes = require('./routes/clubsRoutes')
 const savedEventsRoutes = require('./routes/savedEventsRoutes')
 const compression = require('compression')
+const { notFound, errorHandler } = require('./utils/errorHandlers')
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -49,6 +50,8 @@ app.use('/api', savedEventsRoutes)
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'OK' })
 })
+app.use(notFound)
+app.use(errorHandler)
 
 require('./utils/seedAdmin').seedAdmin()
 app.listen(PORT, () => {
