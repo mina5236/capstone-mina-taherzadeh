@@ -20,14 +20,16 @@ function makePerson() {
   return { id: user.id, auth: { Authorization: `Bearer ${createSessionToken(user)}` } }
 }
 
-function makeEvent(capacity = 2) {
+function makeEvent(capacity = 2, waitlist = 0) {
   const owner = makePerson()
   const club = db
     .prepare('INSERT INTO clubs (admin_user_id, club_name) VALUES (?, ?)')
     .run(owner.id, 'Chess Club')
   const event = db
-    .prepare('INSERT INTO events (club_id, title, event_date, location, max_capacity) VALUES (?, ?, ?, ?, ?)')
-    .run(club.lastInsertRowid, 'Welcome Week', '2026-11-20 10:00:00', 'Main Hall', capacity)
+    .prepare(
+      'INSERT INTO events (club_id, title, event_date, location, max_capacity, waitlist_enabled) VALUES (?, ?, ?, ?, ?, ?)'
+    )
+    .run(club.lastInsertRowid, 'Welcome Week', '2026-11-20 10:00:00', 'Main Hall', capacity, waitlist)
   return Number(event.lastInsertRowid)
 }
 
@@ -96,6 +98,43 @@ describe('event registration', () => {
     expect(response.status).toBe(409)
     expect(response.body.message).toMatch(/full/i)
     expect(response.body.event.currentCount).toBe(1)
+  })
+
+  test('U23: a student who registers for a full event with a waitlist is added to the waitlist', async () => {
+    const eventId = makeEvent(1, 1)
+    await request(app).post(`/events/${eventId}/register`).set(makePerson().auth)
+    const waiting = makePerson()
+
+    const response = await request(app).post(`/events/${eventId}/register`).set(waiting.auth)
+
+    expect(response.status).toBe(201)
+    expect(response.body.message).toMatch(/waitlist/i)
+    expect(response.body.event).toMatchObject({ isWaitlisted: true, isRegistered: false, currentCount: 1 })
+  })
+
+  test('U23: the first student on the waitlist gets the seat when someone cancels', async () => {
+    const eventId = makeEvent(1, 1)
+    const first = makePerson()
+    const waiting = makePerson()
+    await request(app).post(`/events/${eventId}/register`).set(first.auth)
+    await request(app).post(`/events/${eventId}/register`).set(waiting.auth)
+    expect(await registeredEvents(waiting)).toEqual([])
+
+    await request(app).delete(`/events/${eventId}/register`).set(first.auth)
+
+    expect(await registeredEvents(waiting)).toHaveLength(1)
+  })
+
+  test('joining the waitlist twice is blocked', async () => {
+    const eventId = makeEvent(1, 1)
+    await request(app).post(`/events/${eventId}/register`).set(makePerson().auth)
+    const waiting = makePerson()
+    await request(app).post(`/events/${eventId}/register`).set(waiting.auth)
+
+    const response = await request(app).post(`/events/${eventId}/register`).set(waiting.auth)
+
+    expect(response.status).toBe(409)
+    expect(response.body.message).toMatch(/waitlist/i)
   })
 
   test('a student with no registrations has an empty list', async () => {
