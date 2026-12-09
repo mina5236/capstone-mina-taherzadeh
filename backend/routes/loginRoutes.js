@@ -1,6 +1,6 @@
 const express = require('express')
 const users = require('../data/users')
-const { hashPassword } = require('../utils/password')
+const { hashPassword, verifyPassword, isLegacyHash } = require('../utils/password')
 const { createSessionToken, verifySessionToken, revokeSessionToken } = require('../utils/sessionToken')
 const { logAuth } = require('../utils/logger')
 
@@ -32,9 +32,7 @@ router.post('/login', (req, res) => {
     })
   }
 
-  const enteredHash = hashPassword(password)
-
-  if (user.passwordHash !== enteredHash) {
+  if (!verifyPassword(password, user.passwordHash)) {
     logAuth('login_failed', trimmedEmail, req.ip)
     return res.status(401).json({
       message: 'Invalid email or password.'
@@ -49,6 +47,10 @@ router.post('/login', (req, res) => {
   }
 
   logAuth('login_success', trimmedEmail, req.ip)
+  // Accounts created before salted hashing are upgraded the first time they log in.
+  if (isLegacyHash(user.passwordHash)) {
+    users.updateUser(user.id, { passwordHash: hashPassword(password) })
+  }
   users.updateLastLogin(user.id)
   const token = createSessionToken(user)
 

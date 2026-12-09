@@ -1,5 +1,6 @@
 const request = require('supertest')
 const jwt = require('jsonwebtoken')
+const crypto = require('crypto')
 
 process.env.JWT_SECRET = 'jest-session-secret-with-at-least-32-characters'
 
@@ -75,6 +76,21 @@ describe('POST /login', () => {
 
     expect(response.status).toBe(400)
     expect(response.body.message).toMatch(/required/i)
+  })
+
+  test('NF2.3: an older SHA-256 password hash still logs in and is upgraded to a salted hash', async () => {
+    const legacyHash = crypto.createHash('sha256').update('Password1').digest('hex')
+    users.findByEmail.mockReturnValue({ ...existingUser, passwordHash: legacyHash })
+
+    const response = await request(app).post('/login').send({
+      email: existingUser.email,
+      password: 'Password1',
+    })
+
+    expect(response.status).toBe(200)
+    expect(users.updateUser).toHaveBeenCalledWith(existingUser.id, {
+      passwordHash: expect.stringMatching(/^scrypt\$/),
+    })
   })
 })
 

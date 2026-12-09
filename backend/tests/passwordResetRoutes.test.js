@@ -15,7 +15,7 @@ jest.mock('../services/passwordResetEmail', () => ({
 
 const users = require('../data/users')
 const emailService = require('../services/passwordResetEmail')
-const { hashPassword } = require('../utils/password')
+const { hashPassword, verifyPassword } = require('../utils/password')
 const { createPasswordResetToken, verifyPasswordResetToken } = require('../utils/passwordResetToken')
 const app = require('./testApp')
 
@@ -90,8 +90,10 @@ describe('password reset routes', () => {
     expect(users.updatePasswordIfUnchanged).toHaveBeenCalledWith(
       existingUser.id,
       existingUser.passwordHash,
-      hashPassword('NewPassword1'),
+      expect.any(String),
     )
+    const savedHash = users.updatePasswordIfUnchanged.mock.calls[0][2]
+    expect(verifyPassword('NewPassword1', savedHash)).toBe(true)
   })
 
   test('rejects weak passwords, invalid tokens, and previously used tokens', async () => {

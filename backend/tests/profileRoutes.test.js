@@ -12,7 +12,7 @@ jest.mock('../data/users', () => ({
 }))
 
 const users = require('../data/users')
-const { hashPassword } = require('../utils/password')
+const { verifyPassword } = require('../utils/password')
 const { createSessionToken } = require('../utils/sessionToken')
 const app = require('./testApp')
 
@@ -44,8 +44,11 @@ describe('PUT /profile/:userId', () => {
     expect(users.updateUser).toHaveBeenCalledWith(12, {
       fullName: 'Mina Updated',
       email: 'mina.updated@test.com',
-      passwordHash: hashPassword('NewPassword1'),
+      passwordHash: expect.any(String),
     })
+
+    const savedHash = users.updateUser.mock.calls[0][1].passwordHash
+    expect(verifyPassword('NewPassword1', savedHash)).toBe(true)
   })
 
   test('rejects a name containing digits', async () => {
