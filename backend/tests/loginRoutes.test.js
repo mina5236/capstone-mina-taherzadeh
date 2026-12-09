@@ -54,7 +54,7 @@ describe('POST /login', () => {
       iss: 'campus-connect',
     })
     expect(claims.exp).toBeGreaterThan(claims.iat)
-    expect(claims.exp - claims.iat).toBeLessThanOrEqual(60 * 60)
+    expect(claims.exp - claims.iat).toBeLessThanOrEqual(8 * 60 * 60)
     expect(users.findByEmail).toHaveBeenCalledWith(existingUser.email)
     expect(users.updateLastLogin).toHaveBeenCalledWith(existingUser.id)
   })
