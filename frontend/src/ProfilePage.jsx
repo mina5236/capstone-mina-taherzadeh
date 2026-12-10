@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react'
 import './ProfilePage.css'
 import { API } from './config.js'
-function formatMemberSince(createdAt) {
-  if (!createdAt) return 'Recently'
-  const date = new Date(createdAt.replace(' ', 'T'))
-  if (Number.isNaN(date.getTime())) return 'Recently'
-  return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
-}
 
 //Holds profile, clubs, events, points, the edit form, and messages
 function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
@@ -17,6 +11,9 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
   const [eventMessage, setEventMessage] = useState({ text: '', type: '' })
   const [points, setPoints] = useState(0)
   const [error, setError] = useState('')
+  const [logoDrafts, setLogoDrafts] = useState({})
+  const [savingLogoId, setSavingLogoId] = useState(null)
+  const [logoMessage, setLogoMessage] = useState({ text: '', type: '' })
 
   const [isEditing, setIsEditing] = useState(false)
   const [form, setForm] = useState({ fullName: '', email: '', password: '' })
@@ -138,7 +135,37 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
     setCancellingId(null)
   }
 }
+  const handleSaveLogo = async (clubId) => {
+    if (savingLogoId !== null) return
 
+    setSavingLogoId(clubId)
+    setLogoMessage({ text: '', type: '' })
+
+    try {
+      const response = await fetch(`${API}/club-admin/clubs/${clubId}/logo`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.sessionToken}` },
+        body: JSON.stringify({ logoUrl: (logoDrafts[clubId] ?? '').trim() })
+      })
+      const data = await response.json()
+
+      if (response.status === 401) {
+        onLogout()
+        return
+      }
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to save the logo.')
+      }
+
+      setClubs((prev) => prev.map((club) => (club.id === clubId ? { ...club, logoUrl: data.logoUrl } : club)))
+      setLogoMessage({ text: data.message, type: 'success' })
+    } catch (err) {
+      setLogoMessage({ text: err.message, type: 'error' })
+    } finally {
+      setSavingLogoId(null)
+    }
+}
   if (error) {
     return (
       <main id="main" tabIndex={-1} className="profile-shell">
@@ -197,18 +224,16 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
               <p className="profile-info-value">{profile.email}</p>
             </div>
           </div>
-          <div className="profile-info-row">
-            <span className="profile-info-icon icon-purple">📅</span>
-            <div>
-              <p className="profile-info-label">Member Since</p>
-              <p className="profile-info-value">{formatMemberSince(profile.memberSince)}</p>
-            </div>
-          </div>
         </section>
 
         {clubs.length > 0 && (
         <section className="profile-card">
           <h2>🏛️ My Club</h2>
+          {logoMessage.text && (
+            <p className={`form-message ${logoMessage.type}`} role={logoMessage.type === 'error' ? 'alert' : 'status'}>
+              {logoMessage.text}
+            </p>
+          )}
           {clubs.map((club) => (
             <div className="profile-info-row" key={club.id}>
               {club.logoUrl && /^https?:\/\//.test(club.logoUrl) ? (
@@ -220,6 +245,26 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
                 <p className="profile-info-value">{club.name}</p>
                 {club.description && <p className="profile-info-label">{club.description}</p>}
                 <p className="profile-info-label">⭐ Club organizer</p>
+                <label className="field-group" htmlFor={`logo-${club.id}`}>
+                  <span className="field-label">🖼️ Logo link</span>
+                  <div className="input-shell">
+                    <input
+                      id={`logo-${club.id}`}
+                      type="url"
+                      placeholder="https://..."
+                      value={logoDrafts[club.id] ?? club.logoUrl ?? ''}
+                      onChange={(e) => setLogoDrafts((prev) => ({ ...prev, [club.id]: e.target.value }))}
+                    />
+                  </div>
+                </label>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  disabled={savingLogoId === club.id}
+                  onClick={() => handleSaveLogo(club.id)}
+                >
+                  {savingLogoId === club.id ? 'Saving...' : 'Save logo'}
+                </button>
               </div>
             </div>
           ))}
@@ -296,10 +341,6 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
               </label>
 
               {formMessage && <p className={`form-message ${formMessageType}`}>{formMessage}</p>}
-
-              <button type="submit" className="primary-btn">
-                Save Changes
-              </button>
 
               <button type="submit" className="primary-btn" disabled={submitting}>
                 {submitting ? 'Saving...' : 'Save Changes'}
