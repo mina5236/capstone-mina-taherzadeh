@@ -2,7 +2,7 @@ const express = require('express')
 const users = require('../data/users')
 const clubs = require('../data/clubs')
 const { requireAdmin } = require('../utils/requireAdmin')
-
+const clubEvents = require('../data/clubEvents')
 const router = express.Router()
 
 // Never send password hashes to the browser.
@@ -13,8 +13,7 @@ function toPublicUser(user) {
     email: user.email,
     studentId: user.studentId,
     role: user.role,
-    isActive: user.isActive,
-    createdAt: user.createdAt
+    isActive: user.isActive
   }
 }
 
@@ -101,5 +100,20 @@ function changeClubStatus(makeActive) {
 
 router.post('/admin/clubs/:clubId/deactivate', requireAdmin, changeClubStatus(false))
 router.post('/admin/clubs/:clubId/reactivate', requireAdmin, changeClubStatus(true))
+
+// Platform admins can see and remove any event.
+router.get('/admin/events', requireAdmin, (req, res) => {
+  return res.status(200).json({ events: clubEvents.listAll() })
+})
+
+router.delete('/admin/events/:eventId', requireAdmin, (req, res) => {
+  const eventId = parseId(req.params.eventId)
+
+  if (!eventId || !clubEvents.deleteAsAdmin(eventId)) {
+    return res.status(404).json({ message: 'Event not found.' })
+  }
+
+  return res.status(200).json({ message: 'Event removed.' })
+})
 
 module.exports = router

@@ -122,11 +122,21 @@ function listRegistrations(eventId, userId) {
   }
 }
 
+function listAll() {
+  return db.prepare(`${SELECT_MANAGED} ORDER BY e.event_date`).all().map(toManagedEvent)
+}
+
+function deleteAsAdmin(eventId) {
+  return db.prepare('DELETE FROM events WHERE event_id = ?').run(eventId).changes > 0
+}
+
 module.exports = {
   listClubsByAdmin,
   listByAdmin,
   createEvent,
   updateEvent,
   deleteEvent,
-  listRegistrations
+  listRegistrations,
+  listAll,
+  deleteAsAdmin
 }
