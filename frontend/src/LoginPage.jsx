@@ -19,6 +19,7 @@ function LoginPage({ onLoginSuccess, onCreateAccount, resetToken, onResetTokenCl
   const [resetMessage, setResetMessage] = useState('')
   const [resetMessageType, setResetMessageType] = useState('')
   const [resetSubmitting, setResetSubmitting] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   const handleLoginChange = (event) => {
     const { name, value } = event.target
@@ -27,9 +28,10 @@ function LoginPage({ onLoginSuccess, onCreateAccount, resetToken, onResetTokenCl
 
   const handleLoginSubmit = async (event) => {
     event.preventDefault()
+    if (submitting) return
     setMessage('')
     setMessageType('')
-
+    setSubmitting(true)
     try {
       const response = await fetch(`${API}/login`, {
         method: 'POST',
@@ -56,6 +58,7 @@ function LoginPage({ onLoginSuccess, onCreateAccount, resetToken, onResetTokenCl
       setMessageType('error')
       setMessage(error.message)
     }
+    finally { setSubmitting(false) }
   }
 
   const closeResetModal = () => {
@@ -181,8 +184,8 @@ function LoginPage({ onLoginSuccess, onCreateAccount, resetToken, onResetTokenCl
               Forgot password? 😬
             </button>
 
-            <button type="submit" className="primary-btn">
-              Sign In 🎉
+            <button type="submit" className="primary-btn" disabled={submitting}>
+              {submitting ? 'Signing in...' : 'Sign In 🎉'}
             </button>
 
             <div className="divider">✦ New to Campus? ✦</div>

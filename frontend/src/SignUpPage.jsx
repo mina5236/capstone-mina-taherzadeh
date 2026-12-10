@@ -16,6 +16,7 @@ function SignUpPage({ onBackToLogin }) {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const handleSignupChange = (event) => {
     const { name, value } = event.target
@@ -24,6 +25,7 @@ function SignUpPage({ onBackToLogin }) {
 
   const handleSignupSubmit = async (event) => {
     event.preventDefault()
+    if (submitting) return
     setMessage('')
     setMessageType('')
 
@@ -38,7 +40,7 @@ function SignUpPage({ onBackToLogin }) {
       setMessage('Full name can only contain letters and spaces.')
       return
     }
-
+    setSubmitting(true)
     try {
       const response = await fetch(`${API}/signup`, {
         method: 'POST',
@@ -66,6 +68,7 @@ function SignUpPage({ onBackToLogin }) {
       setMessageType('error')
       setMessage(error.message)
     }
+    finally { setSubmitting(false) }
   }
 
   return (
@@ -190,8 +193,8 @@ function SignUpPage({ onBackToLogin }) {
               <p className={`form-message ${messageType}`}>{message}</p>
             )}
 
-            <button type="submit" className="primary-btn">
-              Create Account 🎉
+            <button type="submit" className="primary-btn" disabled={submitting}>
+              {submitting ? 'Creating account...' : 'Create Account 🎉'}
             </button>
 
             <button type="button" className="secondary-btn login-switch" onClick={onBackToLogin}>

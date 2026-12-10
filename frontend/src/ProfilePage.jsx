@@ -22,6 +22,7 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
   const [form, setForm] = useState({ fullName: '', email: '', password: '' })
   const [formMessage, setFormMessage] = useState('')
   const [formMessageType, setFormMessageType] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -60,6 +61,7 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
 
   const handleSaveSettings = async (event) => {
     event.preventDefault()
+    if (submitting) return
     setFormMessage('')
     setFormMessageType('')
 
@@ -74,6 +76,7 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
       payload.password = form.password
     }
 
+    setSubmitting(true)
     try {
       const response = await fetch(`${API}/profile/${user.id}`, {
         method: 'PUT',
@@ -102,6 +105,7 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
       setFormMessageType('error')
       setFormMessage(err.message)
     }
+    finally { setSubmitting(false) }
   }
 
   const handleCancelRegistration = async (eventId) => {
@@ -295,6 +299,10 @@ function ProfilePage({ user, onBack, onLogout , onProfileUpdated }) {
 
               <button type="submit" className="primary-btn">
                 Save Changes
+              </button>
+
+              <button type="submit" className="primary-btn" disabled={submitting}>
+                {submitting ? 'Saving...' : 'Save Changes'}
               </button>
             </form>
           </section>
