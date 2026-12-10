@@ -1,0 +1,4 @@
+Snippet A (axe-core). Prints a table of accessibility problems:
+const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js'; s.onload = () => axe.run().then(r => { console.table(r.violations.map(v => ({ rule: v.id, impact: v.impact, elements: v.nodes.length }))); console.log('Passed rules:', r.passes.length, 'Violations:', r.violations.length) }); document.head.appendChild(s)
+
+
