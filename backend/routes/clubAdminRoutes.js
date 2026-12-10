@@ -2,7 +2,7 @@ const express = require('express')
 const clubEvents = require('../data/clubEvents')
 const { requireClubAdmin } = require('../utils/requireClubAdmin')
 const { cleanText, hasMarkup } = require('../utils/sanitize')
-
+const clubs = require('../data/clubs')
 const router = express.Router()
 
 function parseId(value) {
@@ -118,6 +118,27 @@ router.put('/club-admin/events/:eventId', requireClubAdmin, (req, res) => {
   }
 
   return res.status(200).json({ message: 'Event updated.', event: result.event })
+})
+
+// F2.5: set or clear the logo link of one of my clubs.
+router.put('/club-admin/clubs/:clubId/logo', requireClubAdmin, (req, res) => {
+  const clubId = parseId(req.params.clubId)
+  const logoUrl = cleanText((req.body || {}).logoUrl)
+
+  if (logoUrl && (logoUrl.length > 300 || !/^https?:\/\/[^\s<>"']+$/i.test(logoUrl))) {
+    return res.status(400).json({
+      message: 'Logo link must start with http:// or https:// and be 300 characters or fewer.'
+    })
+  }
+
+  if (!clubId || !clubs.setLogo(clubId, req.userId, logoUrl || null)) {
+    return res.status(404).json({ message: 'Club not found.' })
+  }
+
+  return res.status(200).json({
+    message: logoUrl ? 'Club logo saved.' : 'Club logo removed.',
+    logoUrl: logoUrl || null
+  })
 })
 
 // F4.3: delete an event.

@@ -92,4 +92,13 @@ function listByAdmin(userId) {
     .map((row) => ({ id: row.club_id, name: row.club_name, description: row.description, logoUrl: row.logo_url }))
 }
 
-module.exports = { listAll, findById, setStatus, countActive, listApproved, findApproved, listByAdmin }
+// F2.5: the club's own admin can set or clear the logo link.
+function setLogo(clubId, adminUserId, logoUrl) {
+  return (
+    db
+      .prepare("UPDATE clubs SET logo_url = ? WHERE club_id = ? AND admin_user_id = ? AND status = 'approved'")
+      .run(logoUrl, clubId, adminUserId).changes > 0
+  )
+}
+
+module.exports = { listAll, findById, setStatus, countActive, listApproved, findApproved, listByAdmin, setLogo }
