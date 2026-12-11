@@ -123,7 +123,7 @@ function SignUpPage({ onBackToLogin }) {
             </label>
 
             <label className="field-group" htmlFor="studentId">
-              <span className="field-label">🆔 Student ID / Staff ID</span>
+              <span className="field-label">🆔 Student / Staff ID</span>
               <div className="input-shell">
                 <input
                   id="studentId"
@@ -132,7 +132,7 @@ function SignUpPage({ onBackToLogin }) {
                   value={signup.studentId}
                   onChange={handleSignupChange}
                   placeholder="Enter 8-digit student or staff ID"
-                  aria-label="Student ID / Staff ID"
+                  aria-label="Student / Staff ID"
                 />
               </div>
             </label>
