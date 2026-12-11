@@ -11,13 +11,13 @@ router.post('/signup', (req, res) => {
 
   if ([fullName, email, studentId, password].some((value) => typeof value !== 'string')) {
     return res.status(400).json({
-      message: 'Full name, email, student ID, and password are required.'
+      message: 'Full name, email, student or staff ID, and password are required.'
     })
   }
 
   if (!fullName || !email || !studentId || !password) {
     return res.status(400).json({
-      message: 'Full name, email, student ID, and password are required.'
+      message: 'Full name, email, student or staff ID, and password are required.'
     })
   }
 
@@ -51,13 +51,13 @@ router.post('/signup', (req, res) => {
 
   if (!isValidStudentId(trimmedStudentId)) {
     return res.status(400).json({
-      message: 'Student ID must be exactly 8 numeric digits.'
+      message: 'Student / Staff ID must be exactly 8 numeric digits.'
     })
   }
 
   if (users.findByStudentId(trimmedStudentId)) {
     return res.status(409).json({
-      message: 'Student ID is already associated with an existing account.'
+      message: 'Student / Staff ID is already associated with an existing account.'
     })
   }
 

@@ -20,8 +20,7 @@ const existingUser = {
   id: 12,
   fullName: 'Mina Taherzadeh',
   email: 'mina.taherzadeh@test.com',
-  studentId: '00092277',
-  createdAt: '2026-01-15 10:00:00',
+  studentId: '00092277'
 }
 const auth = { Authorization: `Bearer ${createSessionToken(existingUser)}` }
 

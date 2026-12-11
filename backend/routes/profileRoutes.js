@@ -14,8 +14,7 @@ function toPublicProfile(user) {
     fullName: user.fullName,
     email: user.email,
     studentId: user.studentId,
-    profilePictureUrl: user.profilePictureUrl,
-    memberSince: user.createdAt
+    profilePictureUrl: user.profilePictureUrl
   }
 }
 

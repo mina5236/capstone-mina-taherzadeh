@@ -16,8 +16,7 @@ db.exec(`
     role TEXT NOT NULL DEFAULT 'student',
     profile_picture TEXT,
     last_login TEXT,
-    is_active INTEGER NOT NULL DEFAULT 1,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    is_active INTEGER NOT NULL DEFAULT 1
   );
   CREATE TABLE IF NOT EXISTS clubs (
     club_id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -11,8 +11,7 @@ function toUser(row) {
     passwordHash: row.password_hash,
     role: row.role,
     profilePictureUrl: row.profile_picture,
-    isActive: !!row.is_active,
-    createdAt: row.created_at
+    isActive: !!row.is_active
   }
 }
 
@@ -31,7 +30,7 @@ function findById(id) {
 function insertUser({ fullName, email, studentId, passwordHash }) {
   const result = db
     .prepare(
-      "INSERT INTO users (full_name, email, student_id, password_hash, created_at) VALUES (?, ?, ?, ?, datetime('now', 'localtime'))"
+      'INSERT INTO users (full_name, email, student_id, password_hash) VALUES (?, ?, ?, ?)'
     )
     .run(fullName, email, studentId, passwordHash)
 
@@ -66,7 +65,7 @@ function updatePasswordIfUnchanged(id, currentPasswordHash, newPasswordHash) {
 
 // Admin tools: every account (the route removes password hashes before sending).
 function listAll() {
-  return db.prepare('SELECT * FROM users ORDER BY created_at DESC, user_id DESC').all().map(toUser)
+  return db.prepare('SELECT * FROM users ORDER BY user_id DESC').all().map(toUser)
 }
 
 // Admin tools: switch an account on or off.

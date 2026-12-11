@@ -46,7 +46,7 @@ describe('SignUpPage', () => {
 
     await user.type(screen.getByLabelText('Full Name'), 'Mina Taherzadeh')
     await user.type(screen.getByLabelText('Email'), 'Mina.taherzadeh@test.com')
-    await user.type(screen.getByLabelText('Student ID'), '00092277')
+    await user.type(screen.getByLabelText('Student / Staff ID'), '00092277')
     await user.type(screen.getByLabelText('Password'), 'Password1')
     await user.type(screen.getByLabelText('Confirm password'), 'Password1')
     await user.click(screen.getByRole('button', { name: /create account/i }))
@@ -74,7 +74,7 @@ describe('SignUpPage', () => {
 
     await user.type(screen.getByLabelText('Full Name'), 'Mina Taherzadeh')
     await user.type(screen.getByLabelText('Email'), 'Mina.taherzadeh@test.com')
-    await user.type(screen.getByLabelText('Student ID'), '00092277')
+    await user.type(screen.getByLabelText('Student / Staff ID'), '00092277')
     await user.type(screen.getByLabelText('Password'), 'Password1')
     await user.type(screen.getByLabelText('Confirm password'), 'Password1')
     await user.click(screen.getByRole('button', { name: /create account/i }))
