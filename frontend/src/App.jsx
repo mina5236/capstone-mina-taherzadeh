@@ -15,6 +15,7 @@ const AdminClubRequestsPage = lazy(() => import('./AdminClubRequestsPage'))
 const AdminDashboardPage = lazy(() => import('./AdminDashboardPage'))
 const AdminUsersPage = lazy(() => import('./AdminUsersPage'))
 const AdminClubsPage = lazy(() => import('./AdminClubsPage'))
+const AdminEventsPage = lazy(() => import('./AdminEventsPage'))
 const ClubEventsPage = lazy(() => import('./ClubEventsPage'))
 
 const PAGE_TITLES = {
@@ -33,6 +34,7 @@ const PAGE_TITLES = {
   adminRequests: 'Club Requests',
   adminUsers: 'Manage Users',
   adminClubs: 'Manage Clubs',
+  adminEvents: 'Manage Events',
 }
 
 const SAVED_SESSION = 'campusConnectSession'
@@ -189,6 +191,10 @@ function AppContent() {
           onLogout={handleLogout}
         />
       )
+    }
+
+    if (view === 'adminEvents') {
+      return <AdminEventsPage user={currentUser} onBack={() => setView('adminDashboard')} onLogout={handleLogout} />
     }
 
     if (view === 'savedEvents') {

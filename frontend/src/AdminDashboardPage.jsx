@@ -77,6 +77,9 @@ function AdminDashboardPage({ user, onBack, onLogout, onNavigate }) {
           <button type="button" className="secondary-btn" onClick={() => onNavigate('adminClubs')}>
             🏛️ Manage Clubs
           </button>
+          <button type="button" className="secondary-btn" onClick={() => onNavigate('adminEvents')}>
+            🎪 Manage Events
+          </button>
         </section>
       </div>
     </main>
